@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "dingding",
+  "name": "叮叮",
+  "species": "小豬撲滿",
+  "tagline": "投一枚硬幣就叮一聲，最愛你存下來的每一塊。",
+  "order": 2,
+  "rig": "critter",
+  "parts": {
+    "build": "round",
+    "ears": "triangle",
+    "nose": "snout",
+    "tail": "nub",
+    "legs": "stubby",
+    "extra": "coinSlot",
+    "bodyRadiusY": 34,
+    "belly": false,
+    "eyeY": 64,
+    "eyeDX": 15,
+    "mouthY": 92,
+    "blushY": 72,
+    "blushDX": 25
+  },
+  "colors": {
+    "body": "#FFB3C3",
+    "bodyShade": "#FF9DB2",
+    "belly": "#FFE4EA",
+    "earInner": "#FF8FA6",
+    "feet": "#FF9DB2",
+    "cheek": "#FF6F8E",
+    "nose": "#7A3446",
+    "ink": "#3A2416",
+    "detail": "#7A3446"
+  },
+  "lines": [
+    { "text": "今天存了多少呀？", "mood": "idle" },
+    { "text": "叮！又存進一筆～", "mood": "happy" },
+    { "text": "長按我，直接說給我聽", "mood": "listening" },
+    { "text": "肚子空空的，來記一筆吧", "mood": "empty" }
+  ]
+}

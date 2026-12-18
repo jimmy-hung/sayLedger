@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "ating",
+  "name": "阿聽",
+  "species": "耳廓狐",
+  "tagline": "耳朵比臉還大，你說的每一筆，我都聽得到。",
+  "order": 1,
+  "rig": "critter",
+  "parts": {
+    "build": "headAndBody",
+    "ears": "tallPointed",
+    "nose": "dot",
+    "tail": "curl",
+    "legs": "feet",
+    "extra": "none",
+    "belly": true,
+    "eyeY": 64,
+    "eyeDX": 12,
+    "mouthY": 76,
+    "blushY": 74,
+    "blushDX": 19
+  },
+  "colors": {
+    "body": "#F6A452",
+    "bodyShade": "#F29A48",
+    "belly": "#FFF1DE",
+    "earInner": "#FFCFA8",
+    "feet": "#E58A3A",
+    "cheek": "#FF8C7A",
+    "nose": "#3A2416",
+    "ink": "#3A2416"
+  },
+  "lines": [
+    { "text": "今天也要記帳喔！", "mood": "idle" },
+    { "text": "預算還很穩，讚啦～", "mood": "happy" },
+    { "text": "長按我，直接說給我聽", "mood": "listening" },
+    { "text": "有空常來看看我嘛", "mood": "empty" },
+    { "text": "我的耳朵又絆到自己了…", "mood": "confused" }
+  ]
+}

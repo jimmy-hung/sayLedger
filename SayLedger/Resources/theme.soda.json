@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "id": "soda",
+  "name": "汽水玻璃",
+  "summary": "霧紫底漂著薄荷、桃色色塊，毛玻璃卡片，和 iOS 26 系統元件最融合。",
+  "order": 2,
+  "defaultMascot": "ating",
+  "surface": "glass",
+  "decoration": "blobs",
+  "cornerRadius": 28,
+  "font": "rounded",
+  "seed": {
+    "primary": "#6B5BE6",
+    "background": "#EEF1FB",
+    "darkBackground": "#14132A",
+    "blobs": ["#C9F1E4", "#FDE3E0", "#DCD5FF"]
+  },
+  "light": {
+    "background": "#EEF1FB",
+    "card": "#FFFFFF9E",
+    "cardBorder": "#FFFFFFF2",
+    "ink": "#1B1A33",
+    "inkSecondary": "#4A4866",
+    "muted": "#56547A",
+    "accent": "#5546D6",
+    "primary": "#6B5BE6",
+    "onPrimary": "#FFFFFF",
+    "income": "#0B7F62",
+    "transfer": "#2F7FD8",
+    "danger": "#B3261E",
+    "warning": "#F2A900",
+    "success": "#2DBE8C",
+    "track": "#1B1A3314",
+    "bubble": "#F1EEFF",
+    "mascotBackground": "#E4F8F1",
+    "separator": "#1B1A3312",
+    "chart": ["#6B5BE6", "#34C4A6", "#FF9F7A", "#FFC83D"]
+  },
+  "dark": {
+    "primary": "#9B8CFF",
+    "accent": "#B9AEFF",
+    "onPrimary": "#14132A",
+    "mascotBackground": "#1E3A36"
+  }
+}

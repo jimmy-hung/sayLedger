@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "tuntun",
+  "name": "囤囤",
+  "species": "倉鼠",
+  "tagline": "把每一筆帳塞進臉頰，月底一次吐給你看。",
+  "order": 3,
+  "rig": "critter",
+  "parts": {
+    "build": "round",
+    "ears": "round",
+    "nose": "small",
+    "tail": "stub",
+    "legs": "paws",
+    "extra": "cheekPouches",
+    "bodyRadiusY": 40,
+    "belly": true,
+    "eyeY": 58,
+    "eyeDX": 13,
+    "mouthY": 71,
+    "blushY": 64,
+    "blushDX": 22
+  },
+  "colors": {
+    "body": "#EDBB82",
+    "bodyShade": "#E0A66A",
+    "belly": "#FFF1DE",
+    "earInner": "#FFCFB0",
+    "feet": "#E0A66A",
+    "cheek": "#FF9C7A",
+    "nose": "#C2412D",
+    "ink": "#3A2416",
+    "detail": "#B5793F"
+  },
+  "lines": [
+    { "text": "月底一次吐給你看！", "mood": "idle" },
+    { "text": "臉頰又鼓一點了～", "mood": "happy" },
+    { "text": "長按我，直接說給我聽", "mood": "listening" },
+    { "text": "今天還沒餵我帳喔", "mood": "empty" }
+  ]
+}
