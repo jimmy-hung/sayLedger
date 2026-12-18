@@ -1,0 +1,38 @@
+{
+  "identifier" : "5A1D7E0C",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "30",
+      "familyShareable" : true,
+      "internalID" : "6750000001",
+      "localizations" : [
+        {
+          "description" : "永久移除所有廣告，一次購買永久有效。",
+          "displayName" : "移除廣告",
+          "locale" : "zh_TW"
+        }
+      ],
+      "productID" : "tw.sayledger.app.removeads",
+      "referenceName" : "Remove Ads",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "zh_TW",
+    "_storefront" : "TWN",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

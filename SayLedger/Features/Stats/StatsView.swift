@@ -26,6 +26,7 @@ struct StatsView: View {
             }
             .themedScreen()
             .navigationTitle("統計")
+            .safeAreaInset(edge: .bottom, spacing: 0) { AdBannerSlot() }
         }
     }
 

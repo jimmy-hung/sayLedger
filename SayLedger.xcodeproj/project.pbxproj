@@ -8,10 +8,14 @@
 
 /* Begin PBXBuildFile section */
 		A1000000000000000000000A /* SayLedgerCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000000B /* SayLedgerCore */; };
+		A10000000000000000000030 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000031 /* GoogleMobileAds */; };
+		A10000000000000000000033 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000034 /* GoogleUserMessagingPlatform */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		A10000000000000000000005 /* SayLedger.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SayLedger.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000036 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A10000000000000000000037 /* SayLedger.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = SayLedger.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -28,6 +32,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1000000000000000000000A /* SayLedgerCore in Frameworks */,
+				A10000000000000000000030 /* GoogleMobileAds in Frameworks */,
+				A10000000000000000000033 /* GoogleUserMessagingPlatform in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -38,6 +44,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000004 /* SayLedger */,
+				A10000000000000000000038 /* Config */,
 				A10000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -48,6 +55,15 @@
 				A10000000000000000000005 /* SayLedger.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000038 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A10000000000000000000036 /* Info.plist */,
+				A10000000000000000000037 /* SayLedger.storekit */,
+			);
+			path = Config;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -72,6 +88,8 @@
 			name = SayLedger;
 			packageProductDependencies = (
 				A1000000000000000000000B /* SayLedgerCore */,
+				A10000000000000000000031 /* GoogleMobileAds */,
+				A10000000000000000000034 /* GoogleUserMessagingPlatform */,
 			);
 			productName = SayLedger;
 			productReference = A10000000000000000000005 /* SayLedger.app */;
@@ -105,6 +123,8 @@
 			packageReferences = (
 				A1000000000000000000000E /* XCLocalSwiftPackageReference "Packages/SayLedgerCore" */,
 				A1000000000000000000000F /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
+				A10000000000000000000032 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				A10000000000000000000035 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000003 /* Products */;
@@ -258,13 +278,16 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 2TWMWL39TU;
 				ENABLE_PREVIEWS = YES;
+				GAD_APPLICATION_ID = "ca-app-pub-8532001331153294~1740455361";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "隨口記";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用麥克風聽你說的記帳內容，例如「午餐牛肉麵180用現金」。";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "把你說的話轉成文字，整理成記帳確認卡。優先在裝置上辨識。";
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "用來顯示跟你比較相關的廣告。你的記帳內容不會用於廣告。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -295,13 +318,16 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = "";
+				DEVELOPMENT_TEAM = 2TWMWL39TU;
 				ENABLE_PREVIEWS = YES;
+				GAD_APPLICATION_ID = "ca-app-pub-8532001331153294~1740455361";
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "隨口記";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.finance";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "用麥克風聽你說的記帳內容，例如「午餐牛肉麵180用現金」。";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "把你說的話轉成文字，整理成記帳確認卡。優先在裝置上辨識。";
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "用來顯示跟你比較相關的廣告。你的記帳內容不會用於廣告。";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -364,6 +390,22 @@
 				minimumVersion = 0.59.1;
 			};
 		};
+		A10000000000000000000032 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-mobile-ads.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.0.0;
+			};
+		};
+		A10000000000000000000035 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/swift-package-manager-google-user-messaging-platform.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -376,6 +418,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1000000000000000000000F /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
 			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+		A10000000000000000000031 /* GoogleMobileAds */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000032 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */;
+			productName = GoogleMobileAds;
+		};
+		A10000000000000000000034 /* GoogleUserMessagingPlatform */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000035 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
+			productName = GoogleUserMessagingPlatform;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

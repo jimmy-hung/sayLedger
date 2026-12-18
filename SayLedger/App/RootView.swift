@@ -12,11 +12,15 @@ struct RootView: View {
 
     @Environment(LedgerStore.self) var store
     @Environment(AppRouter.self) var router
+    @Environment(AdsCoordinator.self) var ads
+    @Environment(EntitlementStore.self) var entitlements
+    @Environment(\.scenePhase) var scenePhase
     @State var selection: TabID = .home
     @AppStorage(SettingsKey.appearance) var appearance = AppearanceMode.system.rawValue
 
     var body: some View {
         @Bindable var router = router
+        @Bindable var ads = ads
         TabView(selection: $selection) {
             Tab("首頁", systemImage: "house", value: TabID.home) {
                 HomeView()
@@ -40,9 +44,26 @@ struct RootView: View {
             selection = oldValue
             router.isCapturing = true
         }
-        .sheet(isPresented: $router.isCapturing) {
+        .sheet(isPresented: $router.isCapturing, onDismiss: {
+            // 記帳面板關閉＝自然的轉換點，才考慮全螢幕廣告或獎勵邀請
+            Task { await ads.captureFlowDidFinish() }
+        }, content: {
             CaptureView(store: store)
                 .presentationDragIndicator(.visible)
+        })
+        .sheet(isPresented: $ads.showsRewardInvite) {
+            RewardInviteSheet()
+        }
+        .task {
+            // 先確認是否已購買「移除廣告」，再決定要不要初始化廣告 SDK
+            await entitlements.refresh()
+            await ads.start()
+        }
+        .onChange(of: entitlements.hasRemovedAds) {
+            Task { await ads.entitlementsChanged() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { ads.appBecameActive() }
         }
         .overlay(alignment: .bottom) {
             ToastOverlay()

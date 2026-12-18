@@ -36,6 +36,8 @@ struct SettingsView: View {
                     NavigationLink { TrashView() } label: { Label("回收桶", systemImage: "trash") }
                 }
 
+                AdFreeSettingsSection()
+
                 Section("外觀與角色") {
                     NavigationLink {
                         AppearanceSettingsView()
