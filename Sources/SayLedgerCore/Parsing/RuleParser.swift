@@ -30,7 +30,9 @@ public enum RuleParser {
         let merchantResult = MerchantExtractor(customAliases: context.merchantAliases).extract(from: payment.rest)
         let totalResult = ItemExtractor.extractTotal(from: merchantResult.rest)
         let kind: TransactionKind = BuiltinVocabulary.incomeKeywords.contains { input.contains($0) } ? .income : .expense
-        var extracted = ItemExtractor.extractItems(from: totalResult.rest, total: totalResult.total)
+        var extracted = ItemExtractor.extractItems(
+            from: totalResult.rest, total: totalResult.total, totalCoversAll: totalResult.coversAll
+        )
 
         if extracted.items.count > maxItems {
             extracted.items = Array(extracted.items.prefix(maxItems))
@@ -39,6 +41,11 @@ public enum RuleParser {
         if extracted.items.isEmpty {
             warnings.append(.nothingFound)
         }
+        if let known = extracted.mismatchKnownAmount, let total = extracted.sharedTotal {
+            warnings.append(.totalTooSmall(total: total, knownAmount: known))
+        }
+
+        let sharedTotal = extracted.items.count >= 2 ? extracted.sharedTotal : nil
 
         let classifier = CategoryClassifier(
             expenseCategories: context.expenseCategories,
@@ -63,7 +70,9 @@ public enum RuleParser {
             memo: extracted.memo,
             tagNames: matchTags(in: input, tagNames: context.tagNames),
             rawText: input,
-            warnings: warnings
+            warnings: warnings,
+            sharedTotal: sharedTotal,
+            sharedTotalCoversAll: sharedTotal != nil && extracted.sharedTotalCoversAll
         )
     }
 

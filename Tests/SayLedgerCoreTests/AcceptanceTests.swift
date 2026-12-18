@@ -193,6 +193,65 @@ struct ParsingExtraTests {
         #expect(Fixture.parse("上週五高鐵票1490刷卡").day == DayKey(year: 2026, month: 12, day: 11))
     }
 
+    @Test("超商組合價＋飲料簡稱")
+    func convenienceStoreCombo() {
+        let draft = Fixture.parse("我在seven買了飯糰+大冰拿共95元現金支付")
+        #expect(draft.merchant == "7-ELEVEN")
+        #expect(draft.items.map(\.name) == ["飯糰", "大冰拿"])
+        #expect(draft.items.map(\.amount) == [48, 47])
+        #expect(draft.items.allSatisfy { $0.categoryName == "飲食" })
+        #expect(draft.paymentName == "現金")
+    }
+
+    @Test("組合總額：句尾總額涵蓋全部")
+    func sharedTotalCoversAll() {
+        let draft = Fixture.parse("我在seven買了飯糰+大冰拿共95元現金支付")
+        #expect(draft.sharedTotal == 95)
+        #expect(draft.sharedTotalCoversAll)
+    }
+
+    @Test("組合總額：後面還有其他品項時只代表前一組")
+    func sharedTotalForGroupOnly() {
+        let draft = Fixture.parse("飯糰+大冰拿共95，茶葉蛋13現金")
+        #expect(draft.items.map(\.name) == ["飯糰", "大冰拿", "茶葉蛋"])
+        #expect(draft.items.map(\.amount) == [48, 47, 13])
+        #expect(draft.sharedTotal == 95)
+        #expect(draft.sharedTotalCoversAll == false)
+    }
+
+    @Test("組合總額只對應單一品項時，金額就是原值、不標示分配")
+    func groupTotalForSingleItemIsNotAllocated() {
+        let draft = Fixture.parse("飯糰共45，茶葉蛋13現金")
+        #expect(draft.items.map(\.name) == ["飯糰", "茶葉蛋"])
+        #expect(draft.items.map(\.amount) == [45, 13])
+        #expect(draft.items.allSatisfy { !$0.isAllocated })
+    }
+
+    @Test("總額比已知合計少 → 提出警告")
+    func totalTooSmall() {
+        let draft = Fixture.parse("衛生紙69，膠帶，電池40，總共100現金")
+        #expect(draft.warnings.contains(.totalTooSmall(total: 100, knownAmount: 109)))
+        #expect(draft.items[1].amount == nil)
+    }
+
+    @Test("單一品項不需要選擇組合")
+    func singleItemHasNoSharedTotal() {
+        let draft = Fixture.parse("午餐花了180現金")
+        #expect(draft.sharedTotal == nil)
+        #expect(draft.sharedTotalCoversAll == false)
+        #expect(draft.items.map(\.amount) == [180])
+        #expect(draft.items.first?.isAllocated == false)
+    }
+
+    @Test("疑似錯字：只偵測不自動改")
+    func typoSuspects() {
+        let text = "我在seven賣了飯糰+大冰拿共95元現金支付"
+        let suspects = TypoDetector.suspects(in: text)
+        #expect(suspects == [TypoSuspect(original: "賣了", suggestion: "買了")])
+        let fixed = TypoDetector.apply(suspects, to: text)
+        #expect(Fixture.parse(fixed).items.map(\.name) == ["飯糰", "大冰拿"])
+    }
+
     @Test("學習偏好優先")
     func learnedCategory() {
         var context = Fixture.context
