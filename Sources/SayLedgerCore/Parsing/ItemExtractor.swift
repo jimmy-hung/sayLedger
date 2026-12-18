@@ -107,45 +107,66 @@ enum ItemExtractor {
     // MARK: - 品項
 
     static func extractItems(from text: String, total initialTotal: Int?, totalCoversAll: Bool = true) -> Extraction {
-        var slots: [Slot] = []
-        var amountOnly: [Int] = []
-        var memos: [String] = []
-        var total = initialTotal
-        var coversAll = totalCoversAll
-        var comboTotal: Int?
-        var mismatchKnownAmount: Int?
-
+        var state = Accumulator(total: initialTotal, coversAll: totalCoversAll)
         let clauses = text.split { BuiltinVocabulary.separators.contains($0) }.map(String.init)
         for rawClause in clauses {
             let clause = stripFillers(rawClause)
             guard !clause.isEmpty else { continue }
             for entry in tokenize(clause) {
-                let name = stripFillers(entry.name)
-                if let amount = entry.amount {
-                    if name.isEmpty {
-                        amountOnly.append(amount)
-                    } else {
-                        if addPriced(name: name, amount: amount, to: &slots), comboTotal == nil {
-                            comboTotal = amount
-                        }
-                    }
-                } else if !name.isEmpty, !BuiltinVocabulary.junkFragments.contains(name) {
-                    if isCommentary(name) {
-                        memos.append(name)
-                    } else {
-                        for part in splitCombo(name) {
-                            let cleaned = cleanName(part)
-                            slots.append(Slot(name: cleaned.name, amount: nil, quantity: cleaned.quantity,
-                                              isAllocated: false, isDeclared: true))
-                        }
-                    }
-                }
+                state.collect(entry)
+            }
+        }
+        state.resolveAmountOnly()
+        state.applyTotal()
+        return state.makeExtraction()
+    }
+
+    /// 解析過程的暫存狀態。拆成「收集 → 配對只講金額的片段 → 分配總額」三步，每一步的分支都單純。
+    private struct Accumulator {
+        var slots: [Slot] = []
+        var amountOnly: [Int] = []
+        var memos: [String] = []
+        var total: Int?
+        var coversAll: Bool
+        var comboTotal: Int?
+        var mismatchKnownAmount: Int?
+        var unmatched: [Int] = []
+
+        mutating func collect(_ entry: Entry) {
+            let name = ItemExtractor.stripFillers(entry.name)
+            if let amount = entry.amount {
+                collectPriced(name: name, amount: amount)
+            } else if !name.isEmpty, !BuiltinVocabulary.junkFragments.contains(name) {
+                collectDeclared(name)
             }
         }
 
-        // 只講金額的片段：數量剛好對上就依序配對；只有一個就當作總額
-        var unmatched = slots.indices.filter { slots[$0].amount == nil }
-        if !amountOnly.isEmpty {
+        private mutating func collectPriced(name: String, amount: Int) {
+            guard !name.isEmpty else {
+                amountOnly.append(amount)
+                return
+            }
+            if ItemExtractor.addPriced(name: name, amount: amount, to: &slots), comboTotal == nil {
+                comboTotal = amount
+            }
+        }
+
+        private mutating func collectDeclared(_ name: String) {
+            guard !ItemExtractor.isCommentary(name) else {
+                memos.append(name)
+                return
+            }
+            for part in ItemExtractor.splitCombo(name) {
+                let cleaned = ItemExtractor.cleanName(part)
+                slots.append(Slot(name: cleaned.name, amount: nil, quantity: cleaned.quantity,
+                                  isAllocated: false, isDeclared: true))
+            }
+        }
+
+        /// 只講金額的片段：數量剛好對上就依序配對；只有一個就當作總額。
+        mutating func resolveAmountOnly() {
+            unmatched = slots.indices.filter { slots[$0].amount == nil }
+            guard !amountOnly.isEmpty else { return }
             if !unmatched.isEmpty, amountOnly.count == unmatched.count {
                 for (slotIndex, amount) in zip(unmatched, amountOnly) { slots[slotIndex].amount = amount }
                 unmatched = []
@@ -157,36 +178,41 @@ enum ItemExtractor {
             }
         }
 
-        // 有總額：扣掉已知金額後，把餘額分配給缺金額的品項
-        if let total {
-            if !unmatched.isEmpty {
-                // 總額涵蓋全部時要扣掉已知金額；只代表某一組時，整個總額都分給缺金額的品項
-                let known = coversAll ? slots.compactMap(\.amount).reduce(0, +) : 0
-                let remainder = total - known
-                if remainder > 0 {
-                    for (slotIndex, amount) in zip(unmatched, Allocation.split(total: remainder, count: unmatched.count)) {
-                        slots[slotIndex].amount = amount
-                        // 金額就是使用者講的總額本身（單一缺額且沒扣已知金額）時，不算「分配」
-                        slots[slotIndex].isAllocated = unmatched.count > 1 || known > 0
-                    }
-                } else {
-                    mismatchKnownAmount = known
+        /// 有總額：扣掉已知金額後，把餘額分配給缺金額的品項。
+        mutating func applyTotal() {
+            guard let total else { return }
+            guard !unmatched.isEmpty else {
+                if slots.isEmpty {
+                    slots.append(Slot(name: "", amount: total, quantity: 1, isAllocated: false, isDeclared: false))
                 }
-            } else if slots.isEmpty {
-                slots.append(Slot(name: "", amount: total, quantity: 1, isAllocated: false, isDeclared: false))
+                return
+            }
+            // 總額涵蓋全部時要扣掉已知金額；只代表某一組時，整個總額都分給缺金額的品項
+            let known = coversAll ? slots.compactMap(\.amount).reduce(0, +) : 0
+            let remainder = total - known
+            guard remainder > 0 else {
+                mismatchKnownAmount = known
+                return
+            }
+            for (slotIndex, amount) in zip(unmatched, Allocation.split(total: remainder, count: unmatched.count)) {
+                slots[slotIndex].amount = amount
+                // 金額就是使用者講的總額本身（單一缺額且沒扣已知金額）時，不算「分配」
+                slots[slotIndex].isAllocated = unmatched.count > 1 || known > 0
             }
         }
 
-        let items = slots.map {
-            ParsedItem(name: $0.name, amount: $0.amount, quantity: $0.quantity, isAllocated: $0.isAllocated)
+        func makeExtraction() -> Extraction {
+            let items = slots.map {
+                ParsedItem(name: $0.name, amount: $0.amount, quantity: $0.quantity, isAllocated: $0.isAllocated)
+            }
+            return Extraction(
+                items: items,
+                memo: memos.joined(separator: "，"),
+                sharedTotal: total ?? comboTotal,
+                sharedTotalCoversAll: total != nil ? coversAll : false,
+                mismatchKnownAmount: mismatchKnownAmount
+            )
         }
-        return Extraction(
-            items: items,
-            memo: memos.joined(separator: "，"),
-            sharedTotal: total ?? comboTotal,
-            sharedTotalCoversAll: total != nil ? coversAll : false,
-            mismatchKnownAmount: mismatchKnownAmount
-        )
     }
 
     /// 有品名又有金額的片段：組合價拆分，或配對到先前宣告過的品名。回傳是否為組合價。
