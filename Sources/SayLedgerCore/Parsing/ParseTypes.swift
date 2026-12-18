@@ -59,6 +59,8 @@ public enum ParseWarning: Sendable, Equatable {
     case tooManyItems
     /// 找不到任何品項或金額。
     case nothingFound
+    /// 講的總額比已標價品項的合計還少，缺金額的品項無法分配。
+    case totalTooSmall(total: Int, knownAmount: Int)
 }
 
 /// 解析結果草稿。永遠不會直接寫入帳本，必須經過確認卡。
@@ -78,6 +80,10 @@ public struct ParseDraft: Sendable, Equatable {
     public var tagNames: [String]
     public var rawText: String
     public var warnings: [ParseWarning]
+    /// 多個品項共用的總額（「共95」或「A加B95」）。有值時 App 會先讓使用者選擇哪些品項要合併成一筆。
+    public var sharedTotal: Int?
+    /// 總額是否涵蓋整句所有品項（句尾的「總共130」）。
+    public var sharedTotalCoversAll: Bool = false
 
     public var needsPaymentMethod: Bool { paymentName == nil }
     public var hasMissingAmount: Bool { items.contains { $0.amount == nil } }
