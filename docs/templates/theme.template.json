@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "id": "my-theme",
+  "name": "我的風格",
+  "summary": "一句話描述這個風格",
+  "order": 10,
+  "defaultMascot": "ating",
+  "surface": "solid",
+  "decoration": "none",
+  "cornerRadius": 24,
+  "font": "rounded",
+  "seed": {
+    "primary": "#FF8A3D",
+    "background": "#FFF8EF",
+    "darkBackground": "#1C1510",
+    "blobs": []
+  },
+  "light": {
+    "background": null,
+    "card": null,
+    "cardBorder": null,
+    "ink": null,
+    "inkSecondary": null,
+    "muted": null,
+    "accent": null,
+    "primary": null,
+    "onPrimary": null,
+    "income": null,
+    "transfer": null,
+    "danger": null,
+    "warning": null,
+    "success": null,
+    "track": null,
+    "bubble": null,
+    "mascotBackground": null,
+    "separator": null,
+    "chart": null
+  },
+  "dark": {}
+}

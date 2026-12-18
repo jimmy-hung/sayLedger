@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "my-mascot",
+  "name": "新角色",
+  "species": "物種",
+  "tagline": "一句角色台詞",
+  "order": 10,
+  "rig": "critter",
+  "parts": {
+    "build": "round",
+    "ears": "round",
+    "nose": "small",
+    "tail": "none",
+    "legs": "paws",
+    "extra": "none",
+    "bodyRadiusY": 38,
+    "belly": true,
+    "eyeY": 60,
+    "eyeDX": 13,
+    "mouthY": 72,
+    "blushY": 68,
+    "blushDX": 22
+  },
+  "colors": {
+    "body": "#A7D3F5",
+    "bodyShade": "#8BC0EA",
+    "belly": "#F4FAFF",
+    "earInner": "#D8ECFB",
+    "feet": "#8BC0EA",
+    "cheek": "#FF9C9C",
+    "nose": "#3A2416",
+    "ink": "#3A2416",
+    "detail": "#5E8DB5"
+  },
+  "lines": [
+    { "text": "今天也要記帳喔！", "mood": "idle" },
+    { "text": "存進去了～", "mood": "happy" }
+  ]
+}
