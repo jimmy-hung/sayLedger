@@ -14,6 +14,7 @@ struct RecordsView: View {
         NavigationStack {
             RecordsList(range: filter.dayRange(startDay: monthStartDay, today: store.today), filter: filter, searchKey: searchKey)
                 .navigationTitle("明細")
+                .safeAreaInset(edge: .bottom, spacing: 0) { AdBannerSlot() }
                 .searchable(text: $searchText, prompt: "搜尋品項、分類、標籤、商家、金額")
                 // debounce：使用者停止輸入 250ms 後才重新篩選；輸入新字時舊的 task 會被自動取消
                 .task(id: searchText) {

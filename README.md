@@ -50,6 +50,11 @@ SP/
 | `@Observable` + async/await，不用 Combine | Swift 6 嚴格併發下最順；`.task(id:)` 處理 debounce 與生命週期 |
 | VoiceInputService 標成 `nonisolated` | 音訊 tap 與辨識 callback 在背景執行緒，避免 MainActor 執行期檢查 crash |
 
+## 廣告與付費
+
+橫幅＋全螢幕＋獎勵廣告（AdMob），NT$30 一次購買「移除廣告」（StoreKit 2 內購）。
+規則、架構、本機測試方式與上架前檢查清單見 [docs/MONETIZATION.md](docs/MONETIZATION.md)。
+
 ## 開啟 iCloud 同步（需要付費開發者帳號）
 
 1. Target → Signing & Capabilities → `+ Capability` → **iCloud**，勾 CloudKit，新增 container
@@ -60,4 +65,3 @@ SP/
 
 - ⚠️ 這版是在沒有 Xcode 的環境寫的，**尚未實際編譯**。解析邏輯已用同演算法的原型跑過全部驗收案例，但 Swift 版第一次 build 可能有少量編譯錯誤，把錯誤訊息貼回來即可修正。
 - 尚未做：Widget、Siri、iCloud 同步、定期收支、交易圖片、AI（Foundation Models）解析加強、多選批次操作、計算機鍵盤。
-- App Icon 尚未放圖。

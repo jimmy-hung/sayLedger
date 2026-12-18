@@ -7,6 +7,8 @@ struct SayLedgerApp: App {
     @State var store: LedgerStore
     @State var toast = ToastCenter()
     @State var router = AppRouter()
+    @State var entitlements: EntitlementStore
+    @State var ads: AdsCoordinator
 
     init() {
         let schema = Schema([
@@ -24,7 +26,13 @@ struct SayLedgerApp: App {
             let container = try ModelContainer(for: schema, configurations: [configuration])
             DataSeeder.seedIfNeeded(container.mainContext)
             self.container = container
-            _store = State(initialValue: LedgerStore(context: container.mainContext))
+            let store = LedgerStore(context: container.mainContext)
+            let entitlements = EntitlementStore()
+            let ads = AdsCoordinator(policy: AdPolicy(), entitlements: entitlements, network: GoogleAdNetwork())
+            store.onTransactionsCreated = { [weak ads] count in ads?.recordsCreated(count) }
+            _store = State(initialValue: store)
+            _entitlements = State(initialValue: entitlements)
+            _ads = State(initialValue: ads)
         } catch {
             fatalError("無法建立資料庫：\(error)")
         }
@@ -36,6 +44,8 @@ struct SayLedgerApp: App {
                 .environment(store)
                 .environment(toast)
                 .environment(router)
+                .environment(entitlements)
+                .environment(ads)
         }
         .modelContainer(container)
     }

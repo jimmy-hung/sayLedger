@@ -10,6 +10,8 @@ import SwiftData
 final class LedgerStore {
     let context: ModelContext
     var calendar: Calendar = .current
+    /// 新增紀錄後通知（參數是新增的筆數）。廣告頻率由外部決定，資料層不認識廣告。
+    @ObservationIgnored var onTransactionsCreated: ((Int) -> Void)?
 
     init(context: ModelContext) {
         self.context = context
@@ -175,6 +177,7 @@ final class LedgerStore {
             }
         }
         persist()
+        onTransactionsCreated?(created.count)
         return created
     }
 
@@ -226,6 +229,7 @@ final class LedgerStore {
             }
         }
         persist()
+        if existing == nil { onTransactionsCreated?(1) }
         return transaction
     }
 
