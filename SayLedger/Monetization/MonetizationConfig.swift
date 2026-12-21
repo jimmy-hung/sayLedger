@@ -7,25 +7,29 @@ nonisolated enum MonetizationConfig {
     /// 「移除廣告」：一次購買（非消耗型）。App Store Connect 建立的產品 ID 要完全一樣。
     static let removeAdsProductID = "tw.sayledger.app.removeads"
 
+    // 以下頻率參數可由 Firebase Remote Config 遠端調整（鍵名見 `RemoteSettings.Key`）。
+    // 預設值（後台沒設定、沒網路時）：門檻 5 筆、每天 2 次、間隔 3 分鐘、每週邀請 2 次、
+    // 邀請間隔 48 小時、每支 2 天、上限 7 天。
+
     // MARK: - 全螢幕（插頁式）廣告
 
     /// 當天「新增」第幾筆之後，才可能顯示。
-    static let interstitialDailyThreshold = 5
+    static var interstitialDailyThreshold: Int { RemoteSettings.shared.int(.interstitialDailyThreshold) }
     /// 每天最多顯示幾次。
-    static let interstitialDailyCap = 2
+    static var interstitialDailyCap: Int { RemoteSettings.shared.int(.interstitialDailyCap) }
     /// 兩次之間至少間隔。
-    static let interstitialMinInterval: TimeInterval = 3 * 60
+    static var interstitialMinInterval: TimeInterval { RemoteSettings.shared.value(.interstitialMinIntervalSeconds) }
 
     // MARK: - 獎勵廣告（免廣告天數）
 
     /// 每 7 天內最多主動跳出幾次邀請（使用者在設定頁自己點不受此限）。
-    static let rewardInvitesPerWeek = 2
+    static var rewardInvitesPerWeek: Int { RemoteSettings.shared.int(.rewardInvitesPerWeek) }
     /// 兩次邀請之間至少間隔，避免同一週連續兩天都跳。
-    static let rewardInviteMinGap: TimeInterval = 2 * 24 * 3600
+    static var rewardInviteMinGap: TimeInterval { RemoteSettings.shared.value(.rewardInviteMinGapHours) * 3600 }
     /// 看完一支可以免廣告幾天（可累計）。
-    static let rewardAdFreeDays = 2
+    static var rewardAdFreeDays: Int { RemoteSettings.shared.int(.rewardAdFreeDays) }
     /// 累計上限：從現在起最多免廣告幾天。
-    static let rewardAdFreeMaxDays = 7
+    static var rewardAdFreeMaxDays: Int { RemoteSettings.shared.int(.rewardAdFreeMaxDays) }
 
     // MARK: - AdMob 廣告單元 ID
 

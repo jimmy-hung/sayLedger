@@ -65,7 +65,8 @@ struct PaymentExtractor {
         }
         for (canonical, aliases) in BuiltinVocabulary.paymentAliases
         where aliases.contains(where: { $0.caseInsensitiveCompare(trimmed) == .orderedSame }) {
-            if let existing = accountNames.first(where: { $0.caseInsensitiveCompare(canonical) == .orderedSame }) {
+            // 帳本可能是其他語言建立的（「Cash」），用多語言名稱對應
+            if let existing = DefaultNames.existing(canonical, in: accountNames) {
                 return (existing, false)
             }
             return (canonical, true)

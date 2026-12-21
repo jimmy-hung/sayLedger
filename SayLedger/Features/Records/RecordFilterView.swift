@@ -22,7 +22,7 @@ struct RecordFilterView: View {
 
                 Section("類型") {
                     ForEach(TransactionKind.allCases, id: \.self) { kind in
-                        toggleRow(kind.displayName, isOn: filter.kinds.contains(kind)) {
+                        toggleRow(kind.localizedName, isOn: filter.kinds.contains(kind)) {
                             filter.kinds.formSymmetricDifference([kind])
                         }
                     }

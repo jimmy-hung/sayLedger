@@ -81,7 +81,7 @@ nonisolated enum BackupError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .unsupportedVersion(let version): "不支援的備份版本：\(version)"
+        case .unsupportedVersion(let version): String(localized: "不支援的備份版本：\(version)", bundle: .l10n)
         }
     }
 }
@@ -142,15 +142,15 @@ enum BackupService {
             sortBy: [SortDescriptor(\LedgerTransaction.dayKey), SortDescriptor(\LedgerTransaction.createdAt)]
         )
         let transactions = try context.fetch(descriptor)
-        var lines = ["日期,類型,品項,數量,金額,分配金額,分類,付款帳戶,轉入帳戶,商家,標籤,備註"]
+        var lines = [String(localized: "日期,類型,品項,數量,金額,分配金額,分類,付款帳戶,轉入帳戶,商家,標籤,備註", bundle: .l10n)]
         for transaction in transactions {
             let fields = [
                 transaction.day.description,
-                transaction.kind.displayName,
+                transaction.kind.localizedName,
                 transaction.itemName,
                 String(transaction.quantity),
                 String(transaction.amount),
-                transaction.isAllocatedAmount ? "是" : "",
+                transaction.isAllocatedAmount ? String(localized: "是", bundle: .l10n) : "",
                 transaction.category?.name ?? "",
                 transaction.account?.name ?? "",
                 transaction.toAccount?.name ?? "",
@@ -258,6 +258,7 @@ enum BackupService {
 
     private static func exportURL(extension fileExtension: String) -> URL {
         let stamp = Date.now.formatted(.iso8601.year().month().day().dateSeparator(.omitted))
-        return FileManager.default.temporaryDirectory.appendingPathComponent("隨口記備份_\(stamp).\(fileExtension)")
+        let fileName = String(localized: "隨口記備份_\(stamp).\(fileExtension)", bundle: .l10n)
+        return FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
     }
 }

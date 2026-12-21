@@ -67,9 +67,9 @@ struct CaptureView: View {
 
     private var title: String {
         switch model.phase {
-        case .combo: "選擇組合"
-        case .review: "確認內容"
-        case .typing, .listening: "記一筆"
+        case .combo: String(localized: "選擇組合", bundle: .l10n)
+        case .review: String(localized: "確認內容", bundle: .l10n)
+        case .typing, .listening: String(localized: "記一筆", bundle: .l10n)
         }
     }
 
@@ -81,8 +81,8 @@ struct CaptureView: View {
 
     private var confirmationTitle: String {
         switch model.confirmation {
-        case .typos: "這裡是不是打錯字？"
-        case .totalTooSmall: "總額對不起來"
+        case .typos: String(localized: "這裡是不是打錯字？", bundle: .l10n)
+        case .totalTooSmall: String(localized: "總額對不起來", bundle: .l10n)
         case nil: ""
         }
     }
@@ -92,8 +92,10 @@ struct CaptureView: View {
         case .typos(let suspects, _, _):
             return suspects.map { "「\($0.original)」→「\($0.suggestion)」" }.joined(separator: "\n")
         case .totalTooSmall(let total, let known):
-            return "你說總共 \(Formatters.money(total))，但有標價的品項加起來已經是 \(Formatters.money(known))，"
-                + "缺金額的品項沒辦法分配。要繼續到下一步手動填寫，還是回去修改原句？"
+            return String(
+                localized: "你說總共 \(Formatters.money(total))，但有標價的品項加起來已經是 \(Formatters.money(known))，缺金額的品項沒辦法分配。要繼續到下一步手動填寫，還是回去修改原句？",
+                bundle: .l10n
+            )
         }
     }
 
@@ -128,7 +130,7 @@ struct CaptureView: View {
             MascotView(mood: .listening, size: 160)
                 .background(Circle().fill(Theme.mascotBackground).frame(width: 172, height: 172))
 
-            Text(model.transcript.isEmpty ? "請說…例如「午餐牛肉麵180用現金」" : model.transcript)
+            Text(model.transcript.isEmpty ? String(localized: "請說…例如「午餐牛肉麵180用現金」", bundle: .l10n) : model.transcript)
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(model.transcript.isEmpty ? .secondary : .primary)
@@ -150,6 +152,7 @@ struct CaptureView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
+                .trackTap("switch_to_typing", screen: "capture_listening")
 
                 Button {
                     model.stopListening()
@@ -158,6 +161,7 @@ struct CaptureView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
+                .trackTap("stop_listening", screen: "capture_listening")
             }
             .padding()
         }
@@ -188,6 +192,7 @@ struct CaptureView: View {
                 } label: {
                     Label("整理成確認卡", systemImage: "text.badge.checkmark")
                 }
+                .trackTap("submit_text", screen: "capture_input")
                 .disabled(model.typedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 Button {
@@ -196,13 +201,15 @@ struct CaptureView: View {
                 } label: {
                     Label("用語音說", systemImage: "mic")
                 }
+                .trackTap("voice_retry", screen: "capture_input")
 
                 Button {
-                    model.cancel()
+                    model.switchToManualForm()
                     showManualForm = true
                 } label: {
                     Label("手動填表單", systemImage: "square.and.pencil")
                 }
+                .trackTap("manual_form", screen: "capture_input")
             }
         }
     }
@@ -214,9 +221,9 @@ struct CaptureView: View {
         guard !created.isEmpty else { return }
         let total = created.reduce(0) { $0 + $1.amount }
         let message = created.count > 1
-            ? "已存入 \(created.count) 筆，共 \(Formatters.money(total))"
-            : "已存入「\(created[0].displayName)」\(Formatters.money(total))"
-        toast.show(message, mood: .happy, actionTitle: "復原") { [store] in
+            ? String(localized: "已存入 \(created.count) 筆，共 \(Formatters.money(total))", bundle: .l10n)
+            : String(localized: "已存入「\(created[0].displayName)」\(Formatters.money(total))", bundle: .l10n)
+        toast.show(message, mood: .happy, actionTitle: String(localized: "復原", bundle: .l10n)) { [store] in
             store.softDelete(created)
         }
         dismiss()

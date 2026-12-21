@@ -10,6 +10,10 @@
 		A1000000000000000000000A /* SayLedgerCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000000B /* SayLedgerCore */; };
 		A10000000000000000000030 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000031 /* GoogleMobileAds */; };
 		A10000000000000000000033 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000034 /* GoogleUserMessagingPlatform */; };
+		A1000000000000000000003D /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000003A /* FirebaseAnalytics */; };
+		A1000000000000000000003E /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000003B /* FirebaseCrashlytics */; };
+		A1000000000000000000003F /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = A1000000000000000000003C /* FirebaseRemoteConfig */; };
+		A10000000000000000000041 /* FirebasePerformance in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000042 /* FirebasePerformance */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +38,10 @@
 				A1000000000000000000000A /* SayLedgerCore in Frameworks */,
 				A10000000000000000000030 /* GoogleMobileAds in Frameworks */,
 				A10000000000000000000033 /* GoogleUserMessagingPlatform in Frameworks */,
+				A1000000000000000000003D /* FirebaseAnalytics in Frameworks */,
+				A1000000000000000000003E /* FirebaseCrashlytics in Frameworks */,
+				A1000000000000000000003F /* FirebaseRemoteConfig in Frameworks */,
+				A10000000000000000000041 /* FirebasePerformance in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -76,6 +84,7 @@
 				A10000000000000000000007 /* Sources */,
 				A10000000000000000000008 /* Frameworks */,
 				A10000000000000000000009 /* Resources */,
+				A10000000000000000000040 /* Upload dSYM to Crashlytics */,
 			);
 			buildRules = (
 			);
@@ -90,6 +99,10 @@
 				A1000000000000000000000B /* SayLedgerCore */,
 				A10000000000000000000031 /* GoogleMobileAds */,
 				A10000000000000000000034 /* GoogleUserMessagingPlatform */,
+				A1000000000000000000003A /* FirebaseAnalytics */,
+				A1000000000000000000003B /* FirebaseCrashlytics */,
+				A1000000000000000000003C /* FirebaseRemoteConfig */,
+				A10000000000000000000042 /* FirebasePerformance */,
 			);
 			productName = SayLedger;
 			productReference = A10000000000000000000005 /* SayLedger.app */;
@@ -116,6 +129,12 @@
 			knownRegions = (
 				"zh-Hant",
 				en,
+				ms,
+				ja,
+				ko,
+				th,
+				fil,
+				id,
 				Base,
 			);
 			mainGroup = A10000000000000000000002;
@@ -125,6 +144,7 @@
 				A1000000000000000000000F /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
 				A10000000000000000000032 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
 				A10000000000000000000035 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */,
+				A10000000000000000000039 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A10000000000000000000003 /* Products */;
@@ -145,6 +165,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		A10000000000000000000040 /* Upload dSYM to Crashlytics */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Upload dSYM to Crashlytics";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# 只在 Release（Archive／Xcode Cloud）上傳；找不到 Firebase 設定檔時略過，不讓 build 失敗。\nif [ \"${CONFIGURATION}\" != \"Release\" ]; then\n  echo \"Debug 不上傳 dSYM\"\n  exit 0\nfi\nPLIST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist\"\nif [ ! -f \"${PLIST}\" ]; then\n  echo \"warning: 找不到 GoogleService-Info.plist，略過 Crashlytics dSYM 上傳\"\n  exit 0\nfi\n\"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A10000000000000000000007 /* Sources */ = {
@@ -280,6 +322,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2TWMWL39TU;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GAD_APPLICATION_ID = "ca-app-pub-8532001331153294~1740455361";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
@@ -296,7 +339,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.3;
+				MARKETING_VERSION = 0.1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = tw.sayledger.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -320,6 +363,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 2TWMWL39TU;
 				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GAD_APPLICATION_ID = "ca-app-pub-8532001331153294~1740455361";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Config/Info.plist;
@@ -336,7 +380,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1.3;
+				MARKETING_VERSION = 0.1.4;
 				PRODUCT_BUNDLE_IDENTIFIER = tw.sayledger.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -406,6 +450,14 @@
 				minimumVersion = 3.0.0;
 			};
 		};
+		A10000000000000000000039 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 13.3.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -428,6 +480,26 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A10000000000000000000035 /* XCRemoteSwiftPackageReference "swift-package-manager-google-user-messaging-platform" */;
 			productName = GoogleUserMessagingPlatform;
+		};
+		A1000000000000000000003A /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000039 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		A1000000000000000000003B /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000039 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		A1000000000000000000003C /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000039 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
+		};
+		A10000000000000000000042 /* FirebasePerformance */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000039 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebasePerformance;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

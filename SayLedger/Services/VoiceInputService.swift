@@ -8,8 +8,8 @@ nonisolated enum VoiceInputError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .recognizerUnavailable: "目前無法使用語音辨識，請改用打字。"
-        case .audioEngineFailed: "麥克風啟動失敗，請改用打字。"
+        case .recognizerUnavailable: String(localized: "目前無法使用語音辨識，請改用打字。", bundle: .l10n)
+        case .audioEngineFailed: String(localized: "麥克風啟動失敗，請改用打字。", bundle: .l10n)
         }
     }
 }

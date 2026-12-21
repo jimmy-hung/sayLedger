@@ -14,11 +14,11 @@ struct RecordFilter: Equatable {
 
         var displayName: String {
             switch self {
-            case .thisMonth: "本月"
-            case .lastMonth: "上月"
-            case .lastThreeMonths: "近三個月"
-            case .thisYear: "今年"
-            case .all: "全部"
+            case .thisMonth: String(localized: "本月", bundle: .l10n)
+            case .lastMonth: String(localized: "上月", bundle: .l10n)
+            case .lastThreeMonths: String(localized: "近三個月", bundle: .l10n)
+            case .thisYear: String(localized: "今年", bundle: .l10n)
+            case .all: String(localized: "全部", bundle: .l10n)
             }
         }
     }

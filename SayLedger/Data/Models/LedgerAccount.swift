@@ -12,10 +12,10 @@ enum AccountKind: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .cash: "現金"
-        case .bank: "銀行"
-        case .eWallet: "電子支付"
-        case .other: "其他"
+        case .cash: String(localized: "現金", bundle: .l10n)
+        case .bank: String(localized: "銀行", bundle: .l10n)
+        case .eWallet: String(localized: "電子支付", bundle: .l10n)
+        case .other: String(localized: "其他", bundle: .l10n)
         }
     }
 
@@ -30,9 +30,12 @@ enum AccountKind: String, CaseIterable, Identifiable {
 
     /// 自動新增付款方式時，依名稱猜類型。
     static func guess(from name: String) -> AccountKind {
-        if name.contains("現金") { return .cash }
-        if name.contains("銀行") || name.contains("帳戶") { return .bank }
-        if name.contains("支付") || name.localizedCaseInsensitiveContains("pay") { return .eWallet }
+        let cashNames = DefaultNames.aliases(of: DefaultNames.cash)
+        if cashNames.contains(where: { name.localizedCaseInsensitiveContains($0) }) { return .cash }
+        if name.contains("銀行") || name.contains("帳戶") || name.localizedCaseInsensitiveContains("bank") { return .bank }
+        if name.contains("支付") || name.localizedCaseInsensitiveContains("pay") || name.localizedCaseInsensitiveContains("wallet") {
+            return .eWallet
+        }
         return .other
     }
 }

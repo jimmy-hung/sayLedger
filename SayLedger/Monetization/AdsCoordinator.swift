@@ -76,6 +76,8 @@ final class AdsCoordinator {
         }
         let task = Task {
             canRequestAds = await network.start()
+            // UMP 同意流程跑完後，Analytics 的同意模式跟著設定
+            Telemetry.applyConsent(canRequestAds: canRequestAds, isRegulatedRegion: network.privacyOptionsRequired)
             await preload()
         }
         startTask = task
@@ -116,7 +118,10 @@ final class AdsCoordinator {
             isPresenting = true
             let shown = await network.presentInterstitial()
             isPresenting = false
-            if shown { policy.didShowInterstitial() }
+            if shown {
+                policy.didShowInterstitial()
+                Telemetry.log(.interstitialShown)
+            }
             await network.loadInterstitial()
             return
         }
@@ -125,12 +130,20 @@ final class AdsCoordinator {
             try? await Task.sleep(for: .milliseconds(450))
             policy.didInviteReward()
             showsRewardInvite = true
+            Telemetry.log(.rewardInviteShown)
         }
     }
 
     /// 使用者主動選擇觀看獎勵廣告（邀請面板或設定頁）。回傳是否拿到獎勵。
+    /// - Parameter source: 從哪裡觸發（`reward_invite`、`settings`），分析用。
     @discardableResult
-    func watchRewardedAd() async -> Bool {
+    func watchRewardedAd(source: String) async -> Bool {
+        let earned = await playRewardedAd()
+        Telemetry.log(.rewardResult(earned: earned, source: source))
+        return earned
+    }
+
+    private func playRewardedAd() async -> Bool {
         if !canRequestAds { await start() }
         guard canRequestAds, !isPresenting, policy.canEarnMoreAdFree else { return false }
         if !network.isRewardedReady {

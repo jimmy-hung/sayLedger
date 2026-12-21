@@ -36,7 +36,7 @@ struct SegmentedReviewView: View {
     /// 第一個還沒填好的段落的提示，前面加上第幾站。
     private var validationMessage: String? {
         for (index, draft) in drafts.enumerated() {
-            if let message = draft.validationMessage { return "第 \(index + 1) 站：\(message)" }
+            if let message = draft.validationMessage { return String(localized: "第 \(index + 1) 站：\(message)", bundle: .l10n) }
         }
         return nil
     }
@@ -52,8 +52,8 @@ struct SegmentedReviewView: View {
             Section {
                 // 多地點只會是收支，轉帳不分段
                 Picker("類型", selection: $kind) {
-                    Text(TransactionKind.expense.displayName).tag(TransactionKind.expense)
-                    Text(TransactionKind.income.displayName).tag(TransactionKind.income)
+                    Text(TransactionKind.expense.localizedName).tag(TransactionKind.expense)
+                    Text(TransactionKind.income.localizedName).tag(TransactionKind.income)
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: kind) {
@@ -102,6 +102,7 @@ struct SegmentedReviewView: View {
 
             Section {
                 Button("回去修改原句", systemImage: "arrow.uturn.backward") { model.backToInput() }
+                    .trackTap("back_to_input", screen: "capture_review_segmented")
             }
         }
     }
@@ -118,15 +119,17 @@ private struct SegmentSection: View {
     var body: some View {
         Section {
             TextField("商家（選填）", text: $draft.merchant)
-            PaymentPicker(title: "付款方式", selection: $draft.payment, accounts: accounts)
+            PaymentPicker(title: String(localized: "付款方式", bundle: .l10n), selection: $draft.payment, accounts: accounts)
                 .listRowBackground(draft.isPaymentMissing ? Theme.expense.opacity(0.12) : nil)
             ForEach($draft.items) { $item in
                 DraftItemRow(item: $item, categories: categories, showsCategory: true)
             }
             .onDelete { draft.items.remove(atOffsets: $0) }
             Button("新增品項", systemImage: "plus") { model.addEmptyItem(to: draft) }
+                .trackTap("add_item", screen: "capture_review_segmented")
             if draft.offersCombo {
                 Button("重新選擇組合", systemImage: "square.stack.3d.up") { model.editCombo(draft) }
+                    .trackTap("edit_combo", screen: "capture_review_segmented")
             }
             TextField("備註（選填）", text: $draft.memo, axis: .vertical)
         } header: {

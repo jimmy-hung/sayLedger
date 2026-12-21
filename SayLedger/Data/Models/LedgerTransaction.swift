@@ -61,8 +61,8 @@ final class LedgerTransaction {
 
     var displayName: String {
         if !itemName.isEmpty { return itemName }
-        if kind == .transfer { return "轉帳" }
-        return category?.name ?? "未命名"
+        if kind == .transfer { return String(localized: "轉帳", bundle: .l10n) }
+        return category?.name ?? String(localized: "未命名", bundle: .l10n)
     }
 
     /// 對收支的影響：收入為正、支出為負、轉帳為 0。

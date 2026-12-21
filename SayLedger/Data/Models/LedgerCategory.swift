@@ -9,8 +9,8 @@ enum CategoryType: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .expense: "支出"
-        case .income: "收入"
+        case .expense: String(localized: "支出", bundle: .l10n)
+        case .income: String(localized: "收入", bundle: .l10n)
         }
     }
 }

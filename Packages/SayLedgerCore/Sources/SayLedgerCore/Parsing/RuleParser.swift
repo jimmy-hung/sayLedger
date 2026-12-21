@@ -8,6 +8,24 @@ public enum RuleParser {
     public static let maxLength = 300
     public static let maxItems = 10
 
+    /// 記帳解析語言。
+    public enum Language: String, Sendable {
+        case chinese
+        case english
+    }
+
+    /// 決定用哪個解析器：句子有中文字就用中文，有英文字母就用英文；只有數字時用使用者設定的語言。
+    /// 這樣切換語言設定前後打的字都能正確解析（例如英文設定下打「午餐180」）。
+    public static func detectLanguage(_ text: String, preferred: Language) -> Language {
+        if text.unicodeScalars.contains(where: { (0x4E00...0x9FFF).contains($0.value) || (0x3400...0x4DBF).contains($0.value) }) {
+            return .chinese
+        }
+        if text.unicodeScalars.contains(where: { ("a"..."z").contains(Character($0)) || ("A"..."Z").contains(Character($0)) }) {
+            return .english
+        }
+        return preferred
+    }
+
     public static func parse(_ input: String, context: ParseContext) -> ParseDraft {
         let prepared = prepare(input, context: context)
         let payments = PaymentExtractor(accountNames: context.accountNames)
@@ -23,7 +41,10 @@ public enum RuleParser {
     /// - 只有最後一段講付款方式時，視為整句共用，套用到每一段（沿用「句尾講一次套用整組」）。
     /// - 日期、收入／支出整句共用。
     /// - 只有一個地點時，結果與 `parse` 完全相同（回傳單一元素）。
-    public static func parseSegments(_ input: String, context: ParseContext) -> [ParseDraft] {
+    public static func parseSegments(_ input: String, context: ParseContext, language: Language = .chinese) -> [ParseDraft] {
+        if detectLanguage(input, preferred: language) == .english {
+            return EnglishParser.parseSegments(input, context: context)
+        }
         let prepared = prepare(input, context: context)
         let payments = PaymentExtractor(accountNames: context.accountNames)
         if let transfer = parseTransfer(prepared.text, payments: payments, day: prepared.day, rawText: input) {

@@ -117,16 +117,25 @@ final class LedgerStore {
         draft.sharedTotalCoversAll = parsed.sharedTotalCoversAll
         draft.originalItems = items
         // 沒講付款方式時預設「現金」（轉帳的轉出帳戶仍要使用者自己選）。
-        // 帳本裡沒有「現金」帳戶（被刪或改名）就維持未選，不會偷偷新增帳戶。
-        if parsed.kind != .transfer, draft.payment == .none,
-           let cash = accounts().first(where: { $0.name == Self.defaultPaymentName }) {
+        // 帳本裡沒有現金帳戶（被刪或改名）就維持未選，不會偷偷新增帳戶。
+        if parsed.kind != .transfer, draft.payment == .none, let cash = defaultCashAccount() {
             draft.payment = .existing(cash.id)
             draft.defaultedPayment = draft.payment
+            draft.defaultedPaymentName = cash.name
         }
+        draft.initialMerchant = draft.merchant
+        draft.initialPayment = draft.payment
         return draft
     }
 
-    static let defaultPaymentName = "現金"
+    /// 預設付款帳戶：任一語言的「現金」名稱優先（中文「現金」、英文「Cash」…），其次是類型為現金的帳戶。
+    func defaultCashAccount() -> LedgerAccount? {
+        let active = accounts().filter { !$0.archived }
+        if let name = DefaultNames.existing(DefaultNames.cash, in: active.map(\.name)) {
+            return active.first { $0.name == name }
+        }
+        return active.first { $0.kind == .cash }
+    }
 
     /// 切換收入／支出後，用分類器重新建議分類。
     func reclassify(_ draft: EditableDraft) {
@@ -334,6 +343,7 @@ final class LedgerStore {
         do {
             try context.save()
         } catch {
+            Telemetry.record(error, context: "persist")
             assertionFailure("儲存失敗：\(error)")
         }
     }

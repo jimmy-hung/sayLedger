@@ -46,7 +46,7 @@ enum LedgerAnalytics {
             let previous = buckets[key]?.amount ?? 0
             buckets[key] = CategoryTotal(
                 id: key,
-                name: transaction.category?.name ?? "未分類",
+                name: transaction.category?.name ?? String(localized: "未分類", bundle: .l10n),
                 icon: transaction.category?.icon ?? "❔",
                 colorHex: transaction.category?.colorHex ?? "#94A3B8",
                 amount: previous + transaction.amount,
@@ -61,7 +61,8 @@ enum LedgerAnalytics {
         guard totals.count > limit else { return totals }
         let head = Array(totals.prefix(limit - 1))
         let rest = totals.dropFirst(limit - 1).reduce(0) { $0 + $1.amount }
-        return head + [CategoryTotal(id: "others", name: "其他", icon: "⋯", colorHex: "#94A3B8", amount: rest)]
+        let others = CategoryTotal(id: "others", name: String(localized: "其他", bundle: .l10n), icon: "⋯", colorHex: "#94A3B8", amount: rest)
+        return head + [others]
     }
 
     static func daily(_ transactions: [LedgerTransaction], kind: TransactionKind, range: ClosedRange<DayKey>,

@@ -11,6 +11,8 @@ struct SayLedgerApp: App {
     @State var ads: AdsCoordinator
 
     init() {
+        // 最先啟動，建立資料庫期間的當機也收得到
+        Telemetry.configure()
         let schema = Schema([
             LedgerTransaction.self,
             LedgerAccount.self,
@@ -34,6 +36,7 @@ struct SayLedgerApp: App {
             _entitlements = State(initialValue: entitlements)
             _ads = State(initialValue: ads)
         } catch {
+            Telemetry.record(error, context: "model_container")
             fatalError("無法建立資料庫：\(error)")
         }
     }

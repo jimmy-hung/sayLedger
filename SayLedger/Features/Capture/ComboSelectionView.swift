@@ -15,7 +15,7 @@ struct ComboSelectionView: View {
     }
 
     private var pickedNames: [String] {
-        draft.originalItems.filter { selected.contains($0.id) }.map { $0.name.isEmpty ? "未命名" : $0.name }
+        draft.originalItems.filter { selected.contains($0.id) }.map { $0.name.isEmpty ? String(localized: "未命名", bundle: .l10n) : $0.name }
     }
 
     var body: some View {
@@ -37,7 +37,7 @@ struct ComboSelectionView: View {
                             Image(systemName: selected.contains(item.id) ? "checkmark.circle.fill" : "circle")
                                 .font(.title3)
                                 .foregroundStyle(selected.contains(item.id) ? Theme.primary : .secondary)
-                            Text(item.name.isEmpty ? "未命名" : item.name)
+                            Text(item.name.isEmpty ? String(localized: "未命名", bundle: .l10n) : item.name)
                                 .foregroundStyle(.primary)
                             Spacer()
                             if !item.isAllocated, let price = item.amount {
@@ -91,11 +91,12 @@ struct ComboSelectionView: View {
     }
 
     private var previewText: String {
-        guard !selected.isEmpty else { return "至少勾選一個品項。" }
+        guard !selected.isEmpty else { return String(localized: "至少勾選一個品項。", bundle: .l10n) }
         let combo = pickedNames.joined(separator: "＋")
         let others = draft.originalItems.count - selected.count
-        let otherText = others > 0 ? "；其餘 \(others) 項各自計算（沒講價格的要自己填）" : ""
-        return "將存成「\(combo)」\(amount.map { Formatters.money($0) } ?? "$ ?")\(otherText)。"
+        let otherText = others > 0 ? String(localized: "；其餘 \(others) 項各自計算（沒講價格的要自己填）", bundle: .l10n) : ""
+        let price = amount.map { Formatters.money($0) } ?? "$ ?"
+        return String(localized: "將存成「\(combo)」\(price)\(otherText)。", bundle: .l10n)
     }
 
     /// 預設勾選：沒有講價格、由總額分配的品項；都沒有就全選。

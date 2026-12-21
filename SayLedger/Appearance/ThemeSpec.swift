@@ -287,3 +287,10 @@ struct ThemeStyle {
         }
     }
 }
+
+// MARK: - 顯示用（多語系）
+
+extension ThemeSpec {
+    var displayName: String { L10n.dynamic(name) }
+    var displaySummary: String? { summary.map(L10n.dynamic) }
+}

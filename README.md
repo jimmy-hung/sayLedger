@@ -55,6 +55,11 @@ SP/
 橫幅＋全螢幕＋獎勵廣告（AdMob），NT$30 一次購買「移除廣告」（StoreKit 2 內購）。
 規則、架構、本機測試方式與上架前檢查清單見 [docs/MONETIZATION.md](docs/MONETIZATION.md)。
 
+## 分析與錯誤回報
+
+Firebase Analytics＋Crashlytics＋Performance＋Remote Config（遠端調廣告頻率）。設定檔不進版控，
+事件一覽、Xcode Cloud 設定與後台步驟見 [docs/FIREBASE.md](docs/FIREBASE.md)。
+
 ## 開啟 iCloud 同步（需要付費開發者帳號）
 
 1. Target → Signing & Capabilities → `+ Capability` → **iCloud**，勾 CloudKit，新增 container

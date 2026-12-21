@@ -51,6 +51,7 @@ struct RewardInviteSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
+                Telemetry.log(.rewardInviteResponse(action: "watch"))
                 Task { await watch() }
             } label: {
                 Group {
@@ -63,16 +64,22 @@ struct RewardInviteSheet: View {
             .disabled(isWorking)
 
             HStack {
-                Button("下次再說") { dismiss() }
+                Button("下次再說") {
+                    Telemetry.log(.rewardInviteResponse(action: "later"))
+                    dismiss()
+                }
                 Spacer()
-                Button("付費永久移除廣告") { showsPaywall = true }
+                Button("付費永久移除廣告") {
+                    Telemetry.log(.rewardInviteResponse(action: "paywall"))
+                    showsPaywall = true
+                }
             }
             .font(.subheadline)
         }
         .padding(24)
         .presentationDetents([.height(400)])
         .presentationDragIndicator(.visible)
-        .sheet(isPresented: $showsPaywall) { RemoveAdsView() }
+        .sheet(isPresented: $showsPaywall) { RemoveAdsView(source: "reward_invite") }
     }
 
     private func watch() async {
@@ -80,12 +87,12 @@ struct RewardInviteSheet: View {
         // 先收起面板，廣告才不會疊在 sheet 上
         dismiss()
         try? await Task.sleep(for: .milliseconds(400))
-        let earned = await ads.watchRewardedAd()
+        let earned = await ads.watchRewardedAd(source: "reward_invite")
         isWorking = false
         if earned {
-            toast.show("已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", mood: .happy)
+            toast.show(String(localized: "已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", bundle: .l10n), mood: .happy)
         } else {
-            toast.show("廣告暫時無法播放，晚點再試試。", mood: .confused)
+            toast.show(String(localized: "廣告暫時無法播放，晚點再試試。", bundle: .l10n), mood: .confused)
         }
     }
 }
@@ -93,6 +100,8 @@ struct RewardInviteSheet: View {
 // MARK: - 移除廣告（內購）
 
 struct RemoveAdsView: View {
+    /// 從哪裡打開（`reward_invite`、`settings`），分析用。
+    let source: String
     @Environment(EntitlementStore.self) var entitlements
     @Environment(\.purchase) var purchase
     @Environment(\.dismiss) var dismiss
@@ -110,10 +119,12 @@ struct RemoveAdsView: View {
                         .foregroundStyle(Theme.ink)
 
                     Card {
-                        benefit("nosign", "永久移除所有廣告", "橫幅、全螢幕廣告都不再出現，也不會再跳出看廣告的邀請。")
-                        benefit("infinity", "一次購買，永久有效", "不是訂閱，不會每月扣款。")
-                        benefit("arrow.clockwise", "換手機也能恢復", "用同一個 Apple 帳號按「恢復購買」即可。")
-                        benefit("heart", "支持開發者", "讓隨口記可以持續更新。")
+                        benefit("nosign", String(localized: "永久移除所有廣告", bundle: .l10n),
+                                String(localized: "橫幅、全螢幕廣告都不再出現，也不會再跳出看廣告的邀請。", bundle: .l10n))
+                        benefit("infinity", String(localized: "一次購買，永久有效", bundle: .l10n), String(localized: "不是訂閱，不會每月扣款。", bundle: .l10n))
+                        benefit("arrow.clockwise", String(localized: "換手機也能恢復", bundle: .l10n),
+                                String(localized: "用同一個 Apple 帳號按「恢復購買」即可。", bundle: .l10n))
+                        benefit("heart", String(localized: "支持開發者", bundle: .l10n), String(localized: "讓隨口記可以持續更新。", bundle: .l10n))
                     }
 
                     if !entitlements.hasRemovedAds {
@@ -140,7 +151,10 @@ struct RemoveAdsView: View {
                     Button("關閉", systemImage: "xmark") { dismiss() }
                 }
             }
-            .task { await entitlements.loadProducts() }
+            .task {
+                Telemetry.log(.removeAdsViewed(source: source))
+                await entitlements.loadProducts()
+            }
             .alert("移除廣告", isPresented: Binding(
                 get: { entitlements.message != nil },
                 set: { if !$0 { entitlements.message = nil } }
@@ -163,7 +177,9 @@ struct RemoveAdsView: View {
                         let result = try await purchase(product)
                         await entitlements.handle(result)
                     } catch {
-                        entitlements.message = "購買失敗：\(error.localizedDescription)"
+                        Telemetry.log(.purchaseResult(result: "failed"))
+                        Telemetry.record(error, context: "purchase")
+                        entitlements.message = String(localized: "購買失敗：\(error.localizedDescription)", bundle: .l10n)
                     }
                 }
             } label: {
@@ -222,6 +238,7 @@ struct AdFreeSettingsSection: View {
                         if isWatching { ProgressView() }
                     }
                 }
+                .trackTap("watch_reward_ad", screen: "settings")
                 .disabled(isWatching || !ads.policy.canEarnMoreAdFree)
 
                 Button {
@@ -229,11 +246,13 @@ struct AdFreeSettingsSection: View {
                 } label: {
                     Label(removeAdsTitle, systemImage: "nosign")
                 }
+                .trackTap("remove_ads", screen: "settings")
                 Button {
                     Task { await entitlements.restore() }
                 } label: {
                     Label("恢復購買", systemImage: "arrow.clockwise")
                 }
+                .trackTap("restore_purchase", screen: "settings")
             }
             if ads.privacyOptionsRequired {
                 Button {
@@ -241,6 +260,7 @@ struct AdFreeSettingsSection: View {
                 } label: {
                     Label("廣告隱私設定", systemImage: "hand.raised")
                 }
+                .trackTap("ad_privacy_options", screen: "settings")
             }
         } header: {
             Text("免廣告")
@@ -249,7 +269,7 @@ struct AdFreeSettingsSection: View {
                 Text(footerText)
             }
         }
-        .sheet(isPresented: $showsPaywall) { RemoveAdsView() }
+        .sheet(isPresented: $showsPaywall) { RemoveAdsView(source: "settings") }
         .task { await entitlements.loadProducts() }
         .alert("移除廣告", isPresented: Binding(
             get: { entitlements.message != nil && !showsPaywall },
@@ -263,33 +283,37 @@ struct AdFreeSettingsSection: View {
 
     private var removeAdsTitle: String {
         if let price = entitlements.removeAdsProduct?.displayPrice {
-            return "付費永久移除廣告（\(price)）"
+            return String(localized: "付費永久移除廣告（\(price)）", bundle: .l10n)
         }
-        return "付費永久移除廣告"
+        return String(localized: "付費永久移除廣告", bundle: .l10n)
     }
 
     private var statusText: String {
         let remaining = ads.policy.adFreeRemaining
-        guard remaining > 0 else { return "會顯示廣告" }
+        guard remaining > 0 else { return String(localized: "會顯示廣告", bundle: .l10n) }
         let hours = Int(remaining / 3_600)
-        return hours >= 24 ? "免廣告剩 \(hours / 24) 天 \(hours % 24) 小時" : "免廣告剩 \(max(1, hours)) 小時"
+        return hours >= 24
+            ? String(localized: "免廣告剩 \(hours / 24) 天 \(hours % 24) 小時", bundle: .l10n)
+            : String(localized: "免廣告剩 \(max(1, hours)) 小時", bundle: .l10n)
     }
 
     private var footerText: String {
         if !ads.policy.canEarnMoreAdFree {
-            return "免廣告已累計到上限（\(MonetizationConfig.rewardAdFreeMaxDays) 天），用掉一些再來領吧。"
+            return String(localized: "免廣告已累計到上限（\(MonetizationConfig.rewardAdFreeMaxDays) 天），用掉一些再來領吧。", bundle: .l10n)
         }
-        return "每看一支可以多 \(MonetizationConfig.rewardAdFreeDays) 天，最多累計 \(MonetizationConfig.rewardAdFreeMaxDays) 天。你的記帳內容不會用於廣告。"
+        let days = MonetizationConfig.rewardAdFreeDays
+        let maxDays = MonetizationConfig.rewardAdFreeMaxDays
+        return String(localized: "每看一支可以多 \(days) 天，最多累計 \(maxDays) 天。你的記帳內容不會用於廣告。", bundle: .l10n)
     }
 
     private func watch() async {
         isWatching = true
-        let earned = await ads.watchRewardedAd()
+        let earned = await ads.watchRewardedAd(source: "settings")
         isWatching = false
         if earned {
-            toast.show("已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", mood: .happy)
+            toast.show(String(localized: "已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", bundle: .l10n), mood: .happy)
         } else {
-            toast.show("廣告暫時無法播放，晚點再試試。", mood: .confused)
+            toast.show(String(localized: "廣告暫時無法播放，晚點再試試。", bundle: .l10n), mood: .confused)
         }
     }
 }

@@ -29,16 +29,16 @@ struct AppearanceSettingsView: View {
                 mascotOption(
                     id: AppearanceStore.followTheme,
                     mascot: appearance.defaultMascot(for: appearance.currentTheme),
-                    title: "跟隨風格",
-                    subtitle: "目前是\(appearance.defaultMascot(for: appearance.currentTheme).name)",
+                    title: String(localized: "跟隨風格", bundle: .l10n),
+                    subtitle: String(localized: "目前是\(appearance.defaultMascot(for: appearance.currentTheme).displayName)", bundle: .l10n),
                     selection: $appearance.mascotChoice
                 )
                 ForEach(appearance.mascots) { mascot in
                     mascotOption(
                         id: mascot.id,
                         mascot: mascot,
-                        title: mascot.name,
-                        subtitle: [mascot.species, mascot.tagline].compactMap { $0 }.joined(separator: "・"),
+                        title: mascot.displayName,
+                        subtitle: [mascot.displaySpecies, mascot.displayTagline].compactMap { $0 }.joined(separator: "・"),
                         selection: $appearance.mascotChoice
                     )
                 }
@@ -115,14 +115,15 @@ struct AppearanceSettingsView: View {
 
     private func exportThemeTemplate() {
         let current = AppearanceStore.shared.currentTheme
-        let template = ThemeGenerator.template(from: current, id: "\(current.id)-copy", name: "\(current.name)（副本）")
+        let copyName = String(localized: "\(current.name)（副本）", bundle: .l10n)
+        let template = ThemeGenerator.template(from: current, id: "\(current.id)-copy", name: copyName)
         export(template, fileName: "theme.\(template.id).json")
     }
 
     private func exportMascotTemplate() {
         var template = AppearanceStore.shared.mascot
         template.id = "\(template.id)-copy"
-        template.name = "\(template.name)（副本）"
+        template.name = String(localized: "\(template.name)（副本）", bundle: .l10n)
         template.order = nil
         export(template, fileName: "mascot.\(template.id).json")
     }
@@ -135,7 +136,7 @@ struct AppearanceSettingsView: View {
             exportedURL = url
             exportError = nil
         } catch {
-            exportError = "匯出失敗：\(error.localizedDescription)"
+            exportError = String(localized: "匯出失敗：\(error.localizedDescription)", bundle: .l10n)
         }
     }
 }
@@ -159,8 +160,8 @@ struct ThemeOptionRow: View {
             }
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(theme.name).foregroundStyle(Theme.ink)
-                if let summary = theme.summary {
+                Text(theme.displayName).foregroundStyle(Theme.ink)
+                if let summary = theme.displaySummary {
                     Text(summary)
                         .font(.caption)
                         .foregroundStyle(Theme.muted)

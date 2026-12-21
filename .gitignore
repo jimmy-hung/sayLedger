@@ -11,3 +11,6 @@ xcuserdata/
 
 # macOS
 .DS_Store
+
+# Firebase 設定（含 API key，不進版控；Xcode Cloud 由 ci_post_clone.sh 從環境變數寫出）
+SayLedger/Resources/GoogleService-Info.plist

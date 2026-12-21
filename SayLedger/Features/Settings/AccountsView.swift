@@ -48,9 +48,9 @@ struct AccountsView: View {
 
     private func subtitle(for account: LedgerAccount) -> String {
         var parts = [account.kind.displayName]
-        if !account.includeInTotal { parts.append("不計入淨資產") }
-        if account.isAutoCreated { parts.append("語音自動新增") }
-        if account.archived { parts.append("已封存") }
+        if !account.includeInTotal { parts.append(String(localized: "不計入淨資產", bundle: .l10n)) }
+        if account.isAutoCreated { parts.append(String(localized: "語音自動新增", bundle: .l10n)) }
+        if account.archived { parts.append(String(localized: "已封存", bundle: .l10n)) }
         return parts.joined(separator: "・")
     }
 
