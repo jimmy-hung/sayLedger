@@ -22,15 +22,21 @@ struct MerchantExtractor {
             candidates += aliases.map { (canonical: canonical, alias: $0) }
         }
         candidates += customAliases.map { (canonical: $0.value, alias: $0.key) }
-        // 長的別名優先，避免「全家便利商店」被「全家」搶先
-        candidates.sort { $0.alias.count > $1.alias.count }
 
+        // 句中最先出現的商家優先；同一位置時長的別名優先，避免「全家便利商店」被「全家」搶先。
+        // （原本只依長度排序，「全家」「全聯」一樣長時，挑到哪個取決於字典順序，結果不固定）
+        var best: (canonical: String, alias: String, range: Range<String.Index>)?
         for candidate in candidates {
             guard let range = text.range(of: candidate.alias, options: .caseInsensitive) else { continue }
             if candidate.alias.contains(where: \.isNumber), touchesDigit(range, in: text) { continue }
-            return (candidate.canonical, range)
+            if let current = best {
+                let earlier = range.lowerBound < current.range.lowerBound
+                let longerAtSameSpot = range.lowerBound == current.range.lowerBound && candidate.alias.count > current.alias.count
+                guard earlier || longerAtSameSpot else { continue }
+            }
+            best = (candidate.canonical, candidate.alias, range)
         }
-        return nil
+        return best.map { ($0.canonical, $0.range) }
     }
 
     /// 含數字的別名（711）不可是更長數字的一部分（例如金額 1711）。

@@ -25,11 +25,15 @@ struct CaptureView: View {
                 case .typing:
                     typingView
                 case .combo:
-                    if let draft = model.draft {
+                    if let draft = model.comboDraft {
                         ComboSelectionView(draft: draft, model: model)
+                            // 多個段落依序選組合時，換段要重置勾選狀態
+                            .id(draft.groupID)
                     }
                 case .review:
-                    if let draft = model.draft {
+                    if model.drafts.count > 1 {
+                        SegmentedReviewView(drafts: model.drafts, model: model, onSave: save)
+                    } else if let draft = model.drafts.first {
                         DraftReviewView(draft: draft, model: model, onSave: save)
                     }
                 }

@@ -116,8 +116,17 @@ final class LedgerStore {
         draft.sharedTotal = parsed.sharedTotal
         draft.sharedTotalCoversAll = parsed.sharedTotalCoversAll
         draft.originalItems = items
+        // 沒講付款方式時預設「現金」（轉帳的轉出帳戶仍要使用者自己選）。
+        // 帳本裡沒有「現金」帳戶（被刪或改名）就維持未選，不會偷偷新增帳戶。
+        if parsed.kind != .transfer, draft.payment == .none,
+           let cash = accounts().first(where: { $0.name == Self.defaultPaymentName }) {
+            draft.payment = .existing(cash.id)
+            draft.defaultedPayment = draft.payment
+        }
         return draft
     }
+
+    static let defaultPaymentName = "現金"
 
     /// 切換收入／支出後，用分類器重新建議分類。
     func reclassify(_ draft: EditableDraft) {

@@ -33,7 +33,7 @@ struct DraftReviewView: View {
                     }
                 }
                 .pickerStyle(.segmented)
-                .onChange(of: draft.kind) { model.reclassify() }
+                .onChange(of: draft.kind) { model.reclassify(draft) }
             } footer: {
                 if !draft.rawText.isEmpty {
                     Text("原句：\(draft.rawText)")
@@ -55,7 +55,7 @@ struct DraftReviewView: View {
                 }
                 .onDelete { draft.items.remove(atOffsets: $0) }
                 if draft.kind != .transfer {
-                    Button("新增品項", systemImage: "plus") { model.addEmptyItem() }
+                    Button("新增品項", systemImage: "plus") { model.addEmptyItem(to: draft) }
                 }
             } header: {
                 Text(draft.kind == .transfer ? "金額" : "品項")
@@ -90,7 +90,7 @@ struct DraftReviewView: View {
 
             Section {
                 if draft.offersCombo {
-                    Button("重新選擇組合", systemImage: "square.stack.3d.up") { model.editCombo() }
+                    Button("重新選擇組合", systemImage: "square.stack.3d.up") { model.editCombo(draft) }
                 }
                 Button("回去修改原句", systemImage: "arrow.uturn.backward") { model.backToInput() }
             }
@@ -105,31 +105,50 @@ struct DraftReviewView: View {
     @ViewBuilder
     private var paymentSection: some View {
         Section {
-            paymentPicker(draft.kind == .transfer ? "轉出帳戶" : "付款方式", selection: $draft.payment)
+            PaymentPicker(title: draft.kind == .transfer ? "轉出帳戶" : "付款方式", selection: $draft.payment, accounts: accounts)
             if draft.kind == .transfer {
-                paymentPicker("轉入帳戶", selection: $draft.transferTo)
+                PaymentPicker(title: "轉入帳戶", selection: $draft.transferTo, accounts: accounts)
             }
         } footer: {
-            if draft.isPaymentMissing {
-                Text("這句沒有提到付款方式，請選一個（不會自動帶入預設值）。")
-                    .foregroundStyle(Theme.expense)
-            } else if case .new(let name) = draft.payment {
-                Text("「\(name)」還不在帳戶清單，存入時會自動新增"
-                     + "（不計入淨資產，可到「我的 → 帳戶」調整）。")
-            }
+            PaymentHint(draft: draft)
         }
         .listRowBackground(draft.isPaymentMissing ? Theme.expense.opacity(0.12) : nil)
     }
+}
 
-    private func paymentPicker(_ title: String, selection: Binding<PaymentChoice>) -> some View {
-        Picker(title, selection: selection) {
+/// 付款方式選單：未選、既有帳戶、或存入時要新增的新名稱。
+struct PaymentPicker: View {
+    let title: String
+    @Binding var selection: PaymentChoice
+    let accounts: [LedgerAccount]
+
+    var body: some View {
+        Picker(title, selection: $selection) {
             Text("請選擇").tag(PaymentChoice.none)
             ForEach(accounts) { account in
                 Text(account.name).tag(PaymentChoice.existing(account.id))
             }
-            if case .new(let name) = selection.wrappedValue {
+            if case .new(let name) = selection {
                 Text("\(name)（新增）").tag(PaymentChoice.new(name))
             }
+        }
+    }
+}
+
+/// 付款方式下方的提示：未選（紅字）、用預設現金、或會新增帳戶。
+struct PaymentHint: View {
+    let draft: EditableDraft
+
+    var body: some View {
+        if draft.isPaymentMissing {
+            Text("這句沒有提到付款方式，請選一個。")
+                .foregroundStyle(Theme.expense)
+        } else if draft.isUsingDefaultPayment {
+            Text("沒有提到付款方式，已預設為\(LedgerStore.defaultPaymentName)，可點選更改。")
+                .foregroundStyle(Theme.warning)
+        } else if case .new(let name) = draft.payment {
+            Text("「\(name)」還不在帳戶清單，存入時會自動新增"
+                 + "（不計入淨資產，可到「我的 → 帳戶」調整）。")
         }
     }
 }

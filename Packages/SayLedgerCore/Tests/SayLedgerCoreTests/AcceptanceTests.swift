@@ -368,3 +368,76 @@ struct PeriodTests {
         #expect(Allocation.split(total: 10, count: 3) == [4, 3, 3])
     }
 }
+
+@Suite("多地點分段")
+struct StoreSegmentTests {
+    private func segments(_ text: String) -> [ParseDraft] {
+        RuleParser.parseSegments(text, context: Fixture.context)
+    }
+
+    @Test("然後去：各段各自商家，沒講付款方式維持 nil")
+    func thenGoTo() {
+        let drafts = segments("早上在seven買了一個地瓜$40然後去餐車買了一個小碗麵線$55")
+        #expect(drafts.map(\.merchant) == ["7-ELEVEN", "餐車"])
+        #expect(drafts.map { $0.items.map(\.name) } == [["地瓜"], ["小碗麵線"]])
+        #expect(drafts.map { $0.items.map(\.amount) } == [[40], [55]])
+        #expect(drafts.allSatisfy { $0.paymentName == nil })
+        #expect(drafts.allSatisfy { $0.items.allSatisfy { $0.categoryName == "飲食" } })
+    }
+
+    @Test("只有最後一段講付款方式 → 套用全部")
+    func tailPaymentAppliesToAll() {
+        let drafts = segments("在全家買咖啡45，再去全聯買衛生紙199用現金")
+        #expect(drafts.map(\.merchant) == ["全家便利商店", "全聯"])
+        #expect(drafts.map(\.paymentName) == ["現金", "現金"])
+    }
+
+    @Test("各段付款方式不同 → 各自套用")
+    func perSegmentPayment() {
+        let drafts = segments("在全家買了咖啡45、麵包35、茶葉蛋13用悠遊卡，再去全聯買了衛生紙199、洗衣精259、牙膏89、醬油75、米350用信用卡，然後去藥局買口罩120用現金")
+        #expect(drafts.map(\.merchant) == ["全家便利商店", "全聯", "藥局"])
+        #expect(drafts.map(\.paymentName) == ["悠遊卡", "信用卡", "現金"])
+        #expect(drafts.map(\.items.count) == [3, 5, 1])
+        #expect(drafts.map(\.totalAmount) == [93, 972, 120])
+    }
+
+    @Test("前段講、後段沒講 → 後段維持 nil，不往後套")
+    func earlyPaymentNotPropagated() {
+        let drafts = segments("昨天在全家買咖啡45用悠遊卡，然後去全聯買衛生紙199")
+        #expect(drafts.map(\.paymentName) == ["悠遊卡", nil])
+        #expect(drafts.allSatisfy { $0.day == DayKey(year: 2026, month: 12, day: 16) })
+    }
+
+    @Test("逗號直接接「在X買」也算換地點")
+    func commaThenAt() {
+        let drafts = segments("在全家買咖啡45，在全聯買衛生紙199")
+        #expect(drafts.map(\.merchant) == ["全家便利商店", "全聯"])
+    }
+
+    @Test("沒有新地點不切段，結果與 parse 相同", arguments: [
+        "咖啡45然後去買麵包35",
+        "在康是美買衛生紙69膠帶25用現金付款",
+        "衛生紙69，膠帶，電池40，總共130現金",
+        "在seven買飯糰+大冰拿共95，茶葉蛋13",
+        "吃到飽599刷卡",
+        "從銀行轉5000到現金"
+    ])
+    func singleSegmentUnchanged(text: String) {
+        let drafts = segments(text)
+        #expect(drafts.count == 1)
+        if text != "咖啡45然後去買麵包35" {
+            #expect(drafts.first == Fixture.parse(text))
+        }
+    }
+
+    @Test("沒有新地點時，「然後去買」不殘留在品名")
+    func goWithoutStore() {
+        #expect(segments("咖啡45然後去買麵包35").first?.items.map(\.name) == ["咖啡", "麵包"])
+    }
+
+    @Test("全家／全聯同長度：取句中先出現的商家（結果固定）")
+    func earliestMerchantWins() {
+        #expect(Fixture.parse("全聯買衛生紙199，順手拿了全家的袋子").merchant == "全聯")
+        #expect(Fixture.parse("全家咖啡45").merchant == "全家便利商店")
+    }
+}

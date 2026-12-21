@@ -44,6 +44,8 @@ final class EditableDraft {
     var sharedTotalCoversAll = false
     /// 解析出來的原始品項，「重新選擇組合」時用來還原。
     var originalItems: [EditableItem] = []
+    /// 句子沒提到付款方式、由 App 帶入的預設值（現金）。使用者改掉後提示就消失。
+    var defaultedPayment: PaymentChoice?
 
     init(
         kind: TransactionKind,
@@ -72,6 +74,9 @@ final class EditableDraft {
     var includedItems: [EditableItem] { items.filter(\.isIncluded) }
 
     var isPaymentMissing: Bool { payment == .none }
+
+    /// 目前用的是預設付款方式（句子沒講），確認卡要提示「已預設現金」。
+    var isUsingDefaultPayment: Bool { defaultedPayment != nil && payment == defaultedPayment }
 
     var hasMissingAmount: Bool { includedItems.contains { $0.amount == nil } }
 

@@ -36,7 +36,12 @@ final class CaptureViewModel {
     var notice: String?
     var listeningSeconds = 0
     var confirmation: Confirmation?
-    private(set) var draft: EditableDraft?
+    /// 確認卡草稿。一句話提到多個地點時有多份（每個地點一份），否則只有一份。
+    private(set) var drafts: [EditableDraft] = []
+    /// 待選擇組合的草稿（有「共 X 元」的段落），依序一個一個選。
+    private var comboQueue: [EditableDraft] = []
+    /// 目前正在選擇組合的草稿。
+    var comboDraft: EditableDraft? { comboQueue.first }
 
     private let store: LedgerStore
     private let voice = VoiceInputService()
@@ -165,20 +170,21 @@ final class CaptureViewModel {
     }
 
     private func runParser(_ text: String, source: TransactionSource) {
-        let parsed = RuleParser.parse(text, context: store.parseContext())
-        draft = store.makeDraft(from: parsed, source: source)
-        if parsed.warnings.contains(.truncatedText) {
+        let segments = RuleParser.parseSegments(text, context: store.parseContext())
+        drafts = segments.map { store.makeDraft(from: $0, source: source) }
+        let warnings = segments.flatMap(\.warnings)
+        if warnings.contains(.truncatedText) {
             notice = "超過 \(RuleParser.maxLength) 字，後面的內容沒有解析。"
-        } else if parsed.warnings.contains(.tooManyItems) {
-            notice = "一次最多拆 \(RuleParser.maxItems) 筆，其餘請再記一次。"
+        } else if warnings.contains(.tooManyItems) {
+            notice = "一個地點最多拆 \(RuleParser.maxItems) 筆，其餘請再記一次。"
         } else {
             notice = nil
         }
-        if parsed.items.isEmpty, let draft {
+        for (parsed, draft) in zip(segments, drafts) where parsed.items.isEmpty {
             draft.items = [EditableItem(name: "", amountText: "", quantity: 1, categoryID: draft.items.first?.categoryID,
                                         isAllocated: false, suggestedCategoryID: nil)]
         }
-        for case .totalTooSmall(let total, let known) in parsed.warnings {
+        for case .totalTooSmall(let total, let known) in warnings {
             // 邏輯對不起來：先問，確認後才往下
             phase = .typing
             confirmation = .totalTooSmall(total: total, knownAmount: known)
@@ -187,53 +193,62 @@ final class CaptureViewModel {
         proceedAfterParse()
     }
 
-    /// 解析完成（或使用者確認過疑問）後的下一步：有共用總額先選組合，否則直接到確認卡。
+    /// 解析完成（或使用者確認過疑問）後的下一步：有共用總額的段落依序選組合，否則直接到確認卡。
     func proceedAfterParse() {
         confirmation = nil
-        guard let draft else { return }
-        phase = draft.offersCombo ? .combo : .review
+        guard !drafts.isEmpty else { return }
+        comboQueue = drafts.filter(\.offersCombo)
+        phase = comboQueue.isEmpty ? .review : .combo
     }
 
     // MARK: - 組合
 
     func applyCombo(selected: Set<UUID>, amount: Int) {
-        draft?.applyCombo(selected: selected, amount: amount)
-        phase = .review
+        comboDraft?.applyCombo(selected: selected, amount: amount)
+        advanceCombo()
     }
 
     func skipCombo() {
-        draft?.resetItems()
-        phase = .review
+        comboDraft?.resetItems()
+        advanceCombo()
     }
 
-    func editCombo() {
-        guard draft?.offersCombo == true else { return }
+    func editCombo(_ draft: EditableDraft) {
+        guard draft.offersCombo else { return }
+        comboQueue = [draft]
         phase = .combo
     }
 
+    private func advanceCombo() {
+        if !comboQueue.isEmpty { comboQueue.removeFirst() }
+        phase = comboQueue.isEmpty ? .review : .combo
+    }
+
     func backToInput() {
-        if let draft, typedText.isEmpty { typedText = draft.rawText }
-        draft = nil
+        if let draft = drafts.first, typedText.isEmpty { typedText = draft.rawText }
+        drafts = []
+        comboQueue = []
         confirmation = nil
         phase = .typing
     }
 
-    func addEmptyItem() {
-        guard let draft else { return }
+    func addEmptyItem(to draft: EditableDraft) {
         let categoryID = draft.items.last?.categoryID
         draft.items.append(EditableItem(name: "", amountText: "", quantity: 1, categoryID: categoryID,
                                         isAllocated: false, suggestedCategoryID: nil))
     }
 
-    func reclassify() {
-        guard let draft else { return }
+    func reclassify(_ draft: EditableDraft) {
         store.reclassify(draft)
     }
 
-    /// 存入，回傳建立的交易（給 Toast 的「復原」用）。
+    /// 全部段落都填好才能存。
+    var canSaveAll: Bool { !drafts.isEmpty && drafts.allSatisfy(\.canSave) }
+
+    /// 存入，回傳建立的交易（給 Toast 的「復原」用）。每個地點各自一組（不同 groupID）。
     func save() -> [LedgerTransaction] {
-        guard let draft, draft.canSave else { return [] }
-        return store.save(draft)
+        guard canSaveAll else { return [] }
+        return drafts.flatMap { store.save($0) }
     }
 
     func cancel() {
