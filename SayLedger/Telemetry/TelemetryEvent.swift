@@ -33,6 +33,7 @@ enum TelemetryEvent {
     case buttonTap(button: String, screen: String)
     case exportData(format: String)
     case restoreBackup(success: Bool, count: Int)
+    case cloudDedupe(removed: Int)
 
     var name: String {
         switch self {
@@ -58,6 +59,7 @@ enum TelemetryEvent {
         case .buttonTap: "button_tap"
         case .exportData: "export_data"
         case .restoreBackup: "restore_backup"
+        case .cloudDedupe: "cloud_dedupe"
         }
     }
 
@@ -104,6 +106,8 @@ enum TelemetryEvent {
             ["format": format]
         case .restoreBackup(let success, let count):
             ["success": success ? 1 : 0, "count": count]
+        case .cloudDedupe(let removed):
+            ["removed": removed]
         }
     }
 }

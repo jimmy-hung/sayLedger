@@ -21,12 +21,11 @@ struct SayLedgerApp: App {
             LedgerBudget.self,
             ParseRule.self
         ])
-        // 目前只存在本機。有付費開發者帳號後，把 cloudKitDatabase 改成 .automatic
-        // 並在 Signing & Capabilities 開啟 iCloud（CloudKit），模型已照 CloudKit 規則設計，不需改 schema。
-        let configuration = ModelConfiguration(schema: schema, cloudKitDatabase: .none)
+        // 透過 iCloud（CloudKit 私有資料庫）同步；模型已照 CloudKit 規則設計。
         do {
-            let container = try ModelContainer(for: schema, configurations: [configuration])
+            let (container, isSyncing) = try CloudSync.makeContainer(schema: schema)
             DataSeeder.seedIfNeeded(container.mainContext)
+            if isSyncing { CloudDeduplicator.run(container.mainContext) }
             self.container = container
             let store = LedgerStore(context: container.mainContext)
             let entitlements = EntitlementStore()
@@ -44,6 +43,7 @@ struct SayLedgerApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .task { await mergeAfterCloudImports() }
                 .environment(store)
                 .environment(toast)
                 .environment(router)
@@ -51,5 +51,13 @@ struct SayLedgerApp: App {
                 .environment(ads)
         }
         .modelContainer(container)
+    }
+
+    /// iCloud 每次匯入完，合併新裝置預設資料和同步下來的資料。
+    private func mergeAfterCloudImports() async {
+        await CloudSync.observeImports {
+            let removed = CloudDeduplicator.run(container.mainContext)
+            if removed > 0 { Telemetry.log(.cloudDedupe(removed: removed)) }
+        }
     }
 }
