@@ -1,3 +1,4 @@
+import CloudKit
 import SayLedgerCore
 import SwiftData
 import SwiftUI
@@ -74,6 +75,8 @@ struct BudgetView: View {
     @Environment(LedgerStore.self) var store
     @Query var budgets: [LedgerBudget]
     @Query(sort: \LedgerCategory.sortOrder) var categories: [LedgerCategory]
+    /// 目前正在編輯的列（nil = 沒有）。數字鍵盤沒有 return 鍵，靠鍵盤上的「完成」或捲動收起。
+    @FocusState var focusedRow: String?
 
     private var expenseCategories: [LedgerCategory] { categories.filter { $0.type == .expense && !$0.archived } }
 
@@ -90,12 +93,20 @@ struct BudgetView: View {
                 }
             }
         }
+        .scrollDismissesKeyboard(.immediately)
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("完成") { focusedRow = nil }
+            }
+        }
         .navigationTitle("預算")
     }
 
     private func budgetField(_ title: String, categoryID: UUID?) -> some View {
         let current = budgets.first { $0.categoryID == categoryID }?.amount
-        return BudgetRow(title: title, initial: current) { value in
+        return BudgetRow(title: title, rowID: categoryID?.uuidString ?? "total", initial: current,
+                         focusedRow: $focusedRow) { value in
             store.setBudget(categoryID: categoryID, amount: value)
         }
     }
@@ -103,10 +114,11 @@ struct BudgetView: View {
 
 private struct BudgetRow: View {
     let title: String
+    let rowID: String
     let initial: Int?
+    var focusedRow: FocusState<String?>.Binding
     let onCommit: (Int?) -> Void
     @State var text = ""
-    @FocusState var focused: Bool
 
     var body: some View {
         HStack {
@@ -117,9 +129,13 @@ private struct BudgetRow: View {
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
                 .frame(maxWidth: 120)
-                .focused($focused)
-                .onChange(of: focused) { if !focused { onCommit(Int(text)) } }
-                .onSubmit { onCommit(Int(text)) }
+                .focused(focusedRow, equals: rowID)
+                // 每次輸入就存：不依賴「結束編輯」，直接返回上一頁也不會遺失
+                .onChange(of: text) { _, newValue in
+                    let digits = newValue.filter(\.isNumber)
+                    if digits != newValue { text = digits; return }
+                    onCommit(Int(digits))
+                }
         }
         .onAppear { text = initial.map(String.init) ?? "" }
     }
@@ -176,9 +192,18 @@ struct DataManagementView: View {
     @State var errorMessage: String?
     @State var isImporting = false
     @State var pendingRestore: Data?
+    @State var cloudStatus: CKAccountStatus?
 
     var body: some View {
         Form {
+            Section {
+                Label(cloudStatusText, systemImage: cloudStatusIcon)
+            } header: {
+                Text("iCloud 同步")
+            } footer: {
+                Text("資料存在你自己的 iCloud，開發者看不到。")
+            }
+
             Section {
                 Button("匯出 CSV（逐筆明細）", systemImage: "tablecells") { export(csv: true) }
                 Button("匯出 JSON 完整備份", systemImage: "doc.badge.arrow.up") { export(csv: false) }
@@ -206,6 +231,7 @@ struct DataManagementView: View {
             }
         }
         .navigationTitle("匯出／備份／還原")
+        .task { cloudStatus = await CloudSync.accountStatus() }
         .fileImporter(isPresented: $isImporting, allowedContentTypes: [.json]) { result in
             switch result {
             case .success(let url):
@@ -228,6 +254,23 @@ struct DataManagementView: View {
         } message: {
             Text("目前的資料會被取代，無法復原。")
         }
+    }
+
+    private var cloudStatusText: String {
+        guard CloudSync.isEnabled else {
+            return String(localized: "iCloud 無法使用，資料只存在這台裝置。", bundle: .l10n)
+        }
+        switch cloudStatus {
+        case nil: return String(localized: "檢查中…", bundle: .l10n)
+        case .available: return String(localized: "已開啟，資料會自動同步到你的 iCloud。", bundle: .l10n)
+        case .noAccount:
+            return String(localized: "未登入 iCloud，資料只存在這台裝置。登入後會自動開始同步。", bundle: .l10n)
+        default: return String(localized: "iCloud 無法使用，資料只存在這台裝置。", bundle: .l10n)
+        }
+    }
+
+    private var cloudStatusIcon: String {
+        CloudSync.isEnabled && cloudStatus == .available ? "checkmark.icloud" : "xmark.icloud"
     }
 
     private func export(csv: Bool) {

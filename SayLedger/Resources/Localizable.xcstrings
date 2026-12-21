@@ -303,6 +303,110 @@
         }
       }
     },
+    "iCloud 同步": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Sync"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud Sync"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinkronisasi iCloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 同期"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 동기화"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penyegerakan iCloud"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ซิงค์ iCloud"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 同步"
+          }
+        }
+      }
+    },
+    "iCloud 無法使用，資料只存在這台裝置。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud is unavailable. Data is stored only on this device."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi available ang iCloud. Sa device na ito lang naka-save ang data."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud tidak tersedia. Data hanya disimpan di perangkat ini."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud を利用できません。データはこのデバイスにのみ保存されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud를 사용할 수 없습니다. 데이터는 이 기기에만 저장됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud tidak tersedia. Data hanya disimpan pada peranti ini."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ iCloud ไม่ได้ ข้อมูลจัดเก็บเฉพาะในอุปกรณ์นี้"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud 無法使用，資料只存在這台裝置。"
+          }
+        }
+      }
+    },
     "z Z": {
       "shouldTranslate": false
     },
@@ -7007,6 +7111,58 @@
         }
       }
     },
+    "已開啟，資料會自動同步到你的 iCloud。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On. Your data syncs to your iCloud automatically."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naka-on. Awtomatikong nagsi-sync ang data mo sa iCloud."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktif. Data Anda disinkronkan ke iCloud secara otomatis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オン。データは自動的に iCloud に同期されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "켜짐. 데이터가 iCloud에 자동으로 동기화됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hidup. Data anda disegerakkan ke iCloud anda secara automatik."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดอยู่ ข้อมูลจะซิงค์ไปยัง iCloud ของคุณโดยอัตโนมัติ"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已開啟，資料會自動同步到你的 iCloud。"
+          }
+        }
+      }
+    },
     "帳戶": {
       "localizations": {
         "en": {
@@ -10203,6 +10359,58 @@
         }
       }
     },
+    "未登入 iCloud，資料只存在這台裝置。登入後會自動開始同步。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not signed in to iCloud. Data is stored only on this device. Syncing starts automatically after you sign in."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi naka-sign in sa iCloud. Sa device na ito lang naka-save ang data. Awtomatikong magsisimula ang sync pag nag-sign in ka."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum masuk ke iCloud. Data hanya disimpan di perangkat ini. Sinkronisasi dimulai otomatis setelah Anda masuk."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud にサインインしていません。データはこのデバイスにのみ保存されます。サインインすると自動的に同期が始まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud에 로그인되어 있지 않습니다. 데이터는 이 기기에만 저장됩니다. 로그인하면 자동으로 동기화가 시작됩니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum log masuk ke iCloud. Data hanya disimpan pada peranti ini. Penyegerakan bermula secara automatik selepas anda log masuk."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยังไม่ได้ลงชื่อเข้าใช้ iCloud ข้อมูลจัดเก็บเฉพาะในอุปกรณ์นี้ การซิงค์จะเริ่มโดยอัตโนมัติหลังลงชื่อเข้าใช้"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未登入 iCloud，資料只存在這台裝置。登入後會自動開始同步。"
+          }
+        }
+      }
+    },
     "未設定": {
       "localizations": {
         "en": {
@@ -10615,6 +10823,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "橫幅、全螢幕廣告都不再出現，也不會再跳出看廣告的邀請。"
+          }
+        }
+      }
+    },
+    "檢查中…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking…"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinusuri…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memeriksa…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "확인 중…"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menyemak…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กำลังตรวจสอบ…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檢查中…"
           }
         }
       }
@@ -15395,6 +15655,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "資料"
+          }
+        }
+      }
+    },
+    "資料存在你自己的 iCloud，開發者看不到。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your data is stored in your own iCloud. The developer can't see it."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naka-save ang data mo sa sarili mong iCloud. Hindi ito nakikita ng developer."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Anda disimpan di iCloud milik Anda sendiri. Pengembang tidak dapat melihatnya."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "データはあなた自身の iCloud に保存され、開発者は見ることができません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "데이터는 본인의 iCloud에 저장되며 개발자는 볼 수 없습니다."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data anda disimpan dalam iCloud anda sendiri. Pembangun tidak dapat melihatnya."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อมูลจัดเก็บใน iCloud ของคุณเอง ผู้พัฒนาไม่สามารถมองเห็นได้"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資料存在你自己的 iCloud，開發者看不到。"
           }
         }
       }

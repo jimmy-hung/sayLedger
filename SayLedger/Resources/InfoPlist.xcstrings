@@ -1,218 +1,230 @@
 {
-  "sourceLanguage": "zh-Hant",
-  "strings": {
-    "CFBundleDisplayName": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SayLedger"
+  "sourceLanguage" : "zh-Hant",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SayLedger"
           }
         },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SayLedger"
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SayLedger"
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SayLedger"
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SayLedger"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SayLedger"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SayLedger"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SayLedger"
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SayLedger"
           }
         },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SayLedger"
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SayLedger"
           }
         },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SayLedger"
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SayLedger"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隨口記"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨口記"
           }
         }
       }
     },
-    "NSMicrophoneUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uses the microphone to hear your entries, e.g. “Lunch noodles 180 with cash”."
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ginagamit ang mikropono para pakinggan ang sinasabi mong gastos, hal. “Lunch noodles 180 with cash”."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mikrofon dipakai untuk mendengar catatan yang kamu ucapkan, misalnya “Lunch noodles 180 with cash”."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "話した記録内容をマイクで聞き取ります。例：“Lunch noodles 180 with cash”。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "말한 기록 내용을 마이크로 들어요. 예: “Lunch noodles 180 with cash”."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menggunakan mikrofon untuk mendengar catatan anda, contohnya “Lunch noodles 180 with cash”."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ใช้ไมโครโฟนฟังรายการที่คุณพูด เช่น “Lunch noodles 180 with cash”"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用麥克風聽你說的記帳內容，例如「午餐牛肉麵180用現金」。"
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SayLedger"
           }
         }
       }
     },
-    "NSSpeechRecognitionUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Turns what you say into text and builds a review card. Recognition runs on-device when possible."
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uses the microphone to hear your entries, e.g. “Lunch noodles 180 with cash”."
           }
         },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ginagawang text ang sinabi mo at inaayos bilang Review card. Sa device mismo kinikilala hangga't maaari."
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ginagamit ang mikropono para pakinggan ang sinasabi mong gastos, hal. “Lunch noodles 180 with cash”."
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mengubah ucapanmu menjadi teks dan menyusunnya menjadi kartu Tinjau. Pengenalan diproses di perangkat bila memungkinkan."
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofon dipakai untuk mendengar catatan yang kamu ucapkan, misalnya “Lunch noodles 180 with cash”."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "話した言葉を文字に変換し、記録の確認カードにまとめます。できるだけ端末上で認識します。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "話した記録内容をマイクで聞き取ります。例：“Lunch noodles 180 with cash”。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "말한 내용을 텍스트로 바꿔 기록 확인 카드로 정리해요. 가능한 한 기기에서 인식해요."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말한 기록 내용을 마이크로 들어요. 예: “Lunch noodles 180 with cash”."
           }
         },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Menukar apa yang anda sebut kepada teks dan menyusunnya menjadi kad semakan. Pengecaman dibuat pada peranti jika boleh."
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menggunakan mikrofon untuk mendengar catatan anda, contohnya “Lunch noodles 180 with cash”."
           }
         },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "แปลงคำพูดของคุณเป็นข้อความ แล้วจัดเป็นการ์ดตรวจสอบ รู้จำบนอุปกรณ์เป็นหลัก"
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้ไมโครโฟนฟังรายการที่คุณพูด เช่น “Lunch noodles 180 with cash”"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "把你說的話轉成文字，整理成記帳確認卡。優先在裝置上辨識。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用麥克風聽你說的記帳內容，例如「午餐牛肉麵180用現金」。"
           }
         }
       }
     },
-    "NSUserTrackingUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Used to show you more relevant ads. Your entries are never used for ads."
+    "NSSpeechRecognitionUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns what you say into text and builds a review card. Recognition runs on-device when possible."
           }
         },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para magpakita ng mas angkop na ads sa iyo. Hindi ginagamit sa ads ang mga record mo."
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ginagawang text ang sinabi mo at inaayos bilang Review card. Sa device mismo kinikilala hangga't maaari."
           }
         },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dipakai untuk menampilkan iklan yang lebih relevan. Data catatanmu tidak dipakai untuk iklan."
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengubah ucapanmu menjadi teks dan menyusunnya menjadi kartu Tinjau. Pengenalan diproses di perangkat bila memungkinkan."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あなたに関連性の高い広告を表示するために使います。記録内容が広告に使われることはありません。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "話した言葉を文字に変換し、記録の確認カードにまとめます。できるだけ端末上で認識します。"
           }
         },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "나와 더 관련 있는 광고를 보여 주는 데 사용해요. 기록 내용은 광고에 사용되지 않아요."
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말한 내용을 텍스트로 바꿔 기록 확인 카드로 정리해요. 가능한 한 기기에서 인식해요."
           }
         },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Digunakan untuk memaparkan iklan yang lebih relevan. Catatan anda tidak digunakan untuk iklan."
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menukar apa yang anda sebut kepada teks dan menyusunnya menjadi kad semakan. Pengecaman dibuat pada peranti jika boleh."
           }
         },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ใช้เพื่อแสดงโฆษณาที่เกี่ยวข้องกับคุณมากขึ้น ข้อมูลบัญชีของคุณจะไม่ถูกใช้กับโฆษณา"
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "แปลงคำพูดของคุณเป็นข้อความ แล้วจัดเป็นการ์ดตรวจสอบ รู้จำบนอุปกรณ์เป็นหลัก"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用來顯示跟你比較相關的廣告。你的記帳內容不會用於廣告。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把你說的話轉成文字，整理成記帳確認卡。優先在裝置上辨識。"
+          }
+        }
+      }
+    },
+    "NSUserTrackingUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to show you more relevant ads. Your entries are never used for ads."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para magpakita ng mas angkop na ads sa iyo. Hindi ginagamit sa ads ang mga record mo."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dipakai untuk menampilkan iklan yang lebih relevan. Data catatanmu tidak dipakai untuk iklan."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたに関連性の高い広告を表示するために使います。記録内容が広告に使われることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나와 더 관련 있는 광고를 보여 주는 데 사용해요. 기록 내용은 광고에 사용되지 않아요."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Digunakan untuk memaparkan iklan yang lebih relevan. Catatan anda tidak digunakan untuk iklan."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ใช้เพื่อแสดงโฆษณาที่เกี่ยวข้องกับคุณมากขึ้น ข้อมูลบัญชีของคุณจะไม่ถูกใช้กับโฆษณา"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用來顯示跟你比較相關的廣告。你的記帳內容不會用於廣告。"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

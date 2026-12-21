@@ -5,6 +5,10 @@
 	<!-- AdMob 應用程式 ID：值來自 Build Settings 的 GAD_APPLICATION_ID（正式 ID，Debug／Release 共用） -->
 	<!-- 出口合規：只透過系統使用 HTTPS 等標準加密，屬豁免範圍。
 	     設為 NO 後 App Store Connect 不會每次上傳都詢問加密問題 -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<!-- Firebase：分析資料不用於廣告個人化（記帳內容不會用於廣告） -->
