@@ -76,9 +76,9 @@ enum AppearanceMode: String, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .system: "跟隨系統"
-        case .light: "淺色"
-        case .dark: "深色"
+        case .system: String(localized: "跟隨系統", bundle: .l10n)
+        case .light: String(localized: "淺色", bundle: .l10n)
+        case .dark: String(localized: "深色", bundle: .l10n)
         }
     }
 
@@ -104,19 +104,24 @@ enum Formatters {
     /// ≥1 萬縮寫成「1.2萬」，給空間有限的地方用。
     static func compactMoney(_ amount: Int) -> String {
         guard abs(amount) >= 10_000 else { return money(amount) }
-        let value = Double(amount) / 10_000
-        return "$" + value.formatted(.number.precision(.fractionLength(0...1))) + "萬"
+        // 中文用「萬」；其他語言用該語言的縮寫（12K、1.2万…）
+        if L10n.language == .traditionalChinese {
+            let value = Double(amount) / 10_000
+            return "$" + value.formatted(.number.precision(.fractionLength(0...1))) + "萬"
+        }
+        return "$" + amount.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)).locale(L10n.locale))
     }
 
     static func dayTitle(_ day: DayKey, today: DayKey, calendar: Calendar = .current) -> String {
         let date = day.date(calendar: calendar)
-        let base = date.formatted(.dateTime.month(.defaultDigits).day().weekday(.abbreviated).locale(Locale(identifier: "zh_TW")))
-        if day == today { return "今天・" + base }
-        if day == today.adding(days: -1, calendar: calendar) { return "昨天・" + base }
+        let base = date.formatted(.dateTime.month(.defaultDigits).day().weekday(.abbreviated).locale(L10n.locale))
+        if day == today { return String(localized: "今天・\(base)", bundle: .l10n) }
+        if day == today.adding(days: -1, calendar: calendar) { return String(localized: "昨天・\(base)", bundle: .l10n) }
         return base
     }
 
     static func monthTitle(_ month: LedgerMonth) -> String {
-        "\(month.year) 年 \(month.month) 月"
+        let date = DayKey(year: month.year, month: month.month, day: 1).date()
+        return date.formatted(.dateTime.year().month(.wide).locale(L10n.locale))
     }
 }

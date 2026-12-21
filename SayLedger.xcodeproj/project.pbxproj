@@ -129,6 +129,12 @@
 			knownRegions = (
 				"zh-Hant",
 				en,
+				ms,
+				ja,
+				ko,
+				th,
+				fil,
+				id,
 				Base,
 			);
 			mainGroup = A10000000000000000000002;

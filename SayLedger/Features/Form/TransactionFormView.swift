@@ -70,11 +70,14 @@ struct TransactionFormView: View {
 
     private var errors: [String: String] {
         var result: [String: String] = [:]
-        if amount == nil { result["amount"] = "請輸入大於 0 的金額" }
-        if accountID == nil { result["account"] = kind == .transfer ? "請選擇轉出帳戶" : "請選擇付款方式" }
+        if amount == nil { result["amount"] = String(localized: "請輸入大於 0 的金額", bundle: .l10n) }
+        if accountID == nil {
+            result["account"] = kind == .transfer
+                ? String(localized: "請選擇轉出帳戶", bundle: .l10n) : String(localized: "請選擇付款方式", bundle: .l10n)
+        }
         if kind == .transfer {
-            if toAccountID == nil { result["toAccount"] = "請選擇轉入帳戶" }
-            if toAccountID != nil, toAccountID == accountID { result["toAccount"] = "轉出與轉入不能相同" }
+            if toAccountID == nil { result["toAccount"] = String(localized: "請選擇轉入帳戶", bundle: .l10n) }
+            if toAccountID != nil, toAccountID == accountID { result["toAccount"] = String(localized: "轉出與轉入不能相同", bundle: .l10n) }
         }
         return result
     }
@@ -85,7 +88,7 @@ struct TransactionFormView: View {
         Form {
             Section {
                 Picker("類型", selection: $kind) {
-                    ForEach(TransactionKind.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    ForEach(TransactionKind.allCases, id: \.self) { Text($0.localizedName).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: kind) {
@@ -259,7 +262,8 @@ struct TransactionFormView: View {
         }
         let saved = store.upsert(mode.transaction, fields: fields, applyToGroup: isEditingGroupMember && applyToGroup)
         if mode.transaction == nil {
-            toast.show("已存入「\(saved.displayName)」\(Formatters.money(saved.amount))", actionTitle: "復原") { [store] in
+            let message = String(localized: "已存入「\(saved.displayName)」\(Formatters.money(saved.amount))", bundle: .l10n)
+            toast.show(message, actionTitle: String(localized: "復原", bundle: .l10n)) { [store] in
                 store.softDelete([saved])
             }
         }
@@ -282,14 +286,14 @@ struct TransactionFormView: View {
             return
         }
         let copy = store.upsert(nil, fields: fields)
-        toast.show("已複製「\(copy.displayName)」")
+        toast.show(String(localized: "已複製「\(copy.displayName)」", bundle: .l10n))
         finish()
     }
 
     private func delete() {
         guard let transaction = mode.transaction else { return }
         store.softDelete([transaction])
-        toast.show("已移到回收桶", actionTitle: "復原") { [store] in
+        toast.show(String(localized: "已移到回收桶", bundle: .l10n), actionTitle: String(localized: "復原", bundle: .l10n)) { [store] in
             store.restore([transaction])
         }
         finish()

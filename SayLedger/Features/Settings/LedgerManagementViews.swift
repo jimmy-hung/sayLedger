@@ -34,7 +34,8 @@ struct TagsView: View {
         }
         .overlay {
             if tags.isEmpty {
-                EmptyHint(symbol: "number", title: "還沒有標籤", message: "在手動表單輸入標籤後會出現在這裡。")
+                EmptyHint(symbol: "number", title: String(localized: "還沒有標籤", bundle: .l10n),
+                          message: String(localized: "在手動表單輸入標籤後會出現在這裡。", bundle: .l10n))
             }
         }
         .navigationTitle("標籤")
@@ -79,7 +80,7 @@ struct BudgetView: View {
     var body: some View {
         Form {
             Section {
-                budgetField("每月總預算", categoryID: nil)
+                budgetField(String(localized: "每月總預算", bundle: .l10n), categoryID: nil)
             } footer: {
                 Text("達 80% 首頁會變橘色提醒，超過 100% 變紅色。每月沿用同一金額。")
             }
@@ -148,7 +149,8 @@ struct TrashView: View {
         }
         .overlay {
             if deleted.isEmpty {
-                EmptyHint(symbol: "trash", title: "回收桶是空的", message: "刪除的紀錄會先放在這裡，可以還原。")
+                EmptyHint(symbol: "trash", title: String(localized: "回收桶是空的", bundle: .l10n),
+                          message: String(localized: "刪除的紀錄會先放在這裡，可以還原。", bundle: .l10n))
             }
         }
         .navigationTitle("回收桶")
@@ -213,7 +215,7 @@ struct DataManagementView: View {
                     pendingRestore = try Data(contentsOf: url)
                 } catch {
                     Telemetry.record(error, context: "read_backup_file")
-                    errorMessage = "讀取檔案失敗：\(error.localizedDescription)"
+                    errorMessage = String(localized: "讀取檔案失敗：\(error.localizedDescription)", bundle: .l10n)
                 }
             case .failure(let error):
                 errorMessage = error.localizedDescription
@@ -237,7 +239,7 @@ struct DataManagementView: View {
             errorMessage = nil
         } catch {
             Telemetry.record(error, context: csv ? "export_csv" : "export_json")
-            errorMessage = "匯出失敗：\(error.localizedDescription)"
+            errorMessage = String(localized: "匯出失敗：\(error.localizedDescription)", bundle: .l10n)
         }
     }
 
@@ -251,12 +253,12 @@ struct DataManagementView: View {
                 return count
             }
             Telemetry.log(.restoreBackup(success: true, count: count))
-            toast.show("已還原 \(count) 筆紀錄")
+            toast.show(String(localized: "已還原 \(count) 筆紀錄", bundle: .l10n))
             errorMessage = nil
         } catch {
             Telemetry.log(.restoreBackup(success: false, count: 0))
             Telemetry.record(error, context: "restore_backup")
-            errorMessage = "還原失敗：\(error.localizedDescription)"
+            errorMessage = String(localized: "還原失敗：\(error.localizedDescription)", bundle: .l10n)
         }
     }
 }

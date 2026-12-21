@@ -90,9 +90,9 @@ struct RewardInviteSheet: View {
         let earned = await ads.watchRewardedAd(source: "reward_invite")
         isWorking = false
         if earned {
-            toast.show("已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", mood: .happy)
+            toast.show(String(localized: "已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", bundle: .l10n), mood: .happy)
         } else {
-            toast.show("廣告暫時無法播放，晚點再試試。", mood: .confused)
+            toast.show(String(localized: "廣告暫時無法播放，晚點再試試。", bundle: .l10n), mood: .confused)
         }
     }
 }
@@ -119,10 +119,12 @@ struct RemoveAdsView: View {
                         .foregroundStyle(Theme.ink)
 
                     Card {
-                        benefit("nosign", "永久移除所有廣告", "橫幅、全螢幕廣告都不再出現，也不會再跳出看廣告的邀請。")
-                        benefit("infinity", "一次購買，永久有效", "不是訂閱，不會每月扣款。")
-                        benefit("arrow.clockwise", "換手機也能恢復", "用同一個 Apple 帳號按「恢復購買」即可。")
-                        benefit("heart", "支持開發者", "讓隨口記可以持續更新。")
+                        benefit("nosign", String(localized: "永久移除所有廣告", bundle: .l10n),
+                                String(localized: "橫幅、全螢幕廣告都不再出現，也不會再跳出看廣告的邀請。", bundle: .l10n))
+                        benefit("infinity", String(localized: "一次購買，永久有效", bundle: .l10n), String(localized: "不是訂閱，不會每月扣款。", bundle: .l10n))
+                        benefit("arrow.clockwise", String(localized: "換手機也能恢復", bundle: .l10n),
+                                String(localized: "用同一個 Apple 帳號按「恢復購買」即可。", bundle: .l10n))
+                        benefit("heart", String(localized: "支持開發者", bundle: .l10n), String(localized: "讓隨口記可以持續更新。", bundle: .l10n))
                     }
 
                     if !entitlements.hasRemovedAds {
@@ -177,7 +179,7 @@ struct RemoveAdsView: View {
                     } catch {
                         Telemetry.log(.purchaseResult(result: "failed"))
                         Telemetry.record(error, context: "purchase")
-                        entitlements.message = "購買失敗：\(error.localizedDescription)"
+                        entitlements.message = String(localized: "購買失敗：\(error.localizedDescription)", bundle: .l10n)
                     }
                 }
             } label: {
@@ -281,23 +283,27 @@ struct AdFreeSettingsSection: View {
 
     private var removeAdsTitle: String {
         if let price = entitlements.removeAdsProduct?.displayPrice {
-            return "付費永久移除廣告（\(price)）"
+            return String(localized: "付費永久移除廣告（\(price)）", bundle: .l10n)
         }
-        return "付費永久移除廣告"
+        return String(localized: "付費永久移除廣告", bundle: .l10n)
     }
 
     private var statusText: String {
         let remaining = ads.policy.adFreeRemaining
-        guard remaining > 0 else { return "會顯示廣告" }
+        guard remaining > 0 else { return String(localized: "會顯示廣告", bundle: .l10n) }
         let hours = Int(remaining / 3_600)
-        return hours >= 24 ? "免廣告剩 \(hours / 24) 天 \(hours % 24) 小時" : "免廣告剩 \(max(1, hours)) 小時"
+        return hours >= 24
+            ? String(localized: "免廣告剩 \(hours / 24) 天 \(hours % 24) 小時", bundle: .l10n)
+            : String(localized: "免廣告剩 \(max(1, hours)) 小時", bundle: .l10n)
     }
 
     private var footerText: String {
         if !ads.policy.canEarnMoreAdFree {
-            return "免廣告已累計到上限（\(MonetizationConfig.rewardAdFreeMaxDays) 天），用掉一些再來領吧。"
+            return String(localized: "免廣告已累計到上限（\(MonetizationConfig.rewardAdFreeMaxDays) 天），用掉一些再來領吧。", bundle: .l10n)
         }
-        return "每看一支可以多 \(MonetizationConfig.rewardAdFreeDays) 天，最多累計 \(MonetizationConfig.rewardAdFreeMaxDays) 天。你的記帳內容不會用於廣告。"
+        let days = MonetizationConfig.rewardAdFreeDays
+        let maxDays = MonetizationConfig.rewardAdFreeMaxDays
+        return String(localized: "每看一支可以多 \(days) 天，最多累計 \(maxDays) 天。你的記帳內容不會用於廣告。", bundle: .l10n)
     }
 
     private func watch() async {
@@ -305,9 +311,9 @@ struct AdFreeSettingsSection: View {
         let earned = await ads.watchRewardedAd(source: "settings")
         isWatching = false
         if earned {
-            toast.show("已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", mood: .happy)
+            toast.show(String(localized: "已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", bundle: .l10n), mood: .happy)
         } else {
-            toast.show("廣告暫時無法播放，晚點再試試。", mood: .confused)
+            toast.show(String(localized: "廣告暫時無法播放，晚點再試試。", bundle: .l10n), mood: .confused)
         }
     }
 }

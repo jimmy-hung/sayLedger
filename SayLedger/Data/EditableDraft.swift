@@ -46,6 +46,8 @@ final class EditableDraft {
     var originalItems: [EditableItem] = []
     /// 句子沒提到付款方式、由 App 帶入的預設值（現金）。使用者改掉後提示就消失。
     var defaultedPayment: PaymentChoice?
+    /// 預設帶入的帳戶名稱（提示文字用）。
+    var defaultedPaymentName: String?
     /// 進確認卡時的商家與付款方式，用來統計使用者是否手動修正（分析解析準確度）。
     var initialMerchant = ""
     var initialPayment: PaymentChoice = .none
@@ -91,12 +93,14 @@ final class EditableDraft {
     var total: Int { includedItems.compactMap(\.amount).reduce(0, +) }
 
     var validationMessage: String? {
-        if includedItems.isEmpty { return "至少要勾選一個品項" }
-        if hasMissingAmount { return "請補上紅框品項的金額" }
-        if isPaymentMissing { return kind == .transfer ? "請選擇轉出帳戶" : "請選擇付款方式" }
+        if includedItems.isEmpty { return String(localized: "至少要勾選一個品項", bundle: .l10n) }
+        if hasMissingAmount { return String(localized: "請補上紅框品項的金額", bundle: .l10n) }
+        if isPaymentMissing {
+            return kind == .transfer ? String(localized: "請選擇轉出帳戶", bundle: .l10n) : String(localized: "請選擇付款方式", bundle: .l10n)
+        }
         if kind == .transfer {
-            if transferTo == .none { return "請選擇轉入帳戶" }
-            if transferTo == payment { return "轉出與轉入不能是同一個帳戶" }
+            if transferTo == .none { return String(localized: "請選擇轉入帳戶", bundle: .l10n) }
+            if transferTo == payment { return String(localized: "轉出與轉入不能是同一個帳戶", bundle: .l10n) }
         }
         return nil
     }

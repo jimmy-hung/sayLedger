@@ -16,15 +16,15 @@ nonisolated enum MascotMood: String, CaseIterable, Codable, Sendable, Identifiab
 
     var displayName: String {
         switch self {
-        case .idle: "待機"
-        case .listening: "聆聽中"
-        case .organizing: "整理中"
-        case .confused: "疑惑"
-        case .happy: "開心"
-        case .worried: "擔心"
-        case .crying: "大哭"
-        case .empty: "招手"
-        case .sleeping: "睡覺"
+        case .idle: String(localized: "待機", bundle: .l10n)
+        case .listening: String(localized: "聆聽中", bundle: .l10n)
+        case .organizing: String(localized: "整理中", bundle: .l10n)
+        case .confused: String(localized: "疑惑", bundle: .l10n)
+        case .happy: String(localized: "開心", bundle: .l10n)
+        case .worried: String(localized: "擔心", bundle: .l10n)
+        case .crying: String(localized: "大哭", bundle: .l10n)
+        case .empty: String(localized: "招手", bundle: .l10n)
+        case .sleeping: String(localized: "睡覺", bundle: .l10n)
         }
     }
 }
@@ -129,4 +129,13 @@ nonisolated struct CritterColors: Codable, Sendable, Hashable {
     var nose: String?
     var ink: String?
     var detail: String?
+}
+
+// MARK: - 顯示用（多語系）
+
+extension MascotSpec {
+    /// JSON 內容在字串目錄裡有翻譯就用翻譯，沒有就原樣顯示（使用者自製的角色）。
+    var displayName: String { L10n.dynamic(name) }
+    var displaySpecies: String { L10n.dynamic(species) }
+    var displayTagline: String? { tagline.map(L10n.dynamic) }
 }

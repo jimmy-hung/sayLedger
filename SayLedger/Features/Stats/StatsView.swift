@@ -79,7 +79,8 @@ private struct StatsContent: View {
         summaryCard(total: periodTotal, days: daily.count)
 
         if categoryTotals.isEmpty {
-            EmptyHint(symbol: "chart.pie", title: "這個月還沒有\(kind.displayName)", message: "記幾筆之後這裡就會出現圖表。")
+            EmptyHint(symbol: "chart.pie", title: String(localized: "這個月還沒有\(kind.localizedName)", bundle: .l10n),
+                      message: String(localized: "記幾筆之後這裡就會出現圖表。", bundle: .l10n))
         } else {
             donutCard(categoryTotals, total: periodTotal)
             rankingCard(categoryTotals, total: periodTotal)
@@ -94,7 +95,7 @@ private struct StatsContent: View {
         Card {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("本期\(kind.displayName)").font(.subheadline).foregroundStyle(.secondary)
+                    Text("本期\(kind.localizedName)").font(.subheadline).foregroundStyle(.secondary)
                     MoneyText(amount: total, kind: kind).font(.system(size: 30, weight: .bold))
                 }
                 Spacer()
@@ -110,7 +111,7 @@ private struct StatsContent: View {
 
     private func donutCard(_ totals: [CategoryTotal], total: Int) -> some View {
         let collapsed = LedgerAnalytics.collapse(totals)
-        return Card("分類占比") {
+        return Card(String(localized: "分類占比", bundle: .l10n)) {
             Chart(collapsed) { item in
                 SectorMark(angle: .value("金額", item.amount), innerRadius: .ratio(0.6), angularInset: 1.5)
                     .foregroundStyle(Color(hex: item.colorHex))
@@ -143,7 +144,7 @@ private struct StatsContent: View {
     // MARK: - 分類排行
 
     private func rankingCard(_ totals: [CategoryTotal], total: Int) -> some View {
-        Card("分類排行") {
+        Card(String(localized: "分類排行", bundle: .l10n)) {
             ForEach(totals) { item in
                 NavigationLink {
                     CategoryRecordsView(categoryID: item.categoryID, title: item.name, range: range)
@@ -175,7 +176,7 @@ private struct StatsContent: View {
     private func dailyCard(_ daily: [DailyTotal]) -> some View {
         let budget = budgets.first { $0.categoryID == nil }?.amount ?? 0
         let dailyBudget = kind == .expense && budget > 0 ? budget / max(daily.count, 1) : 0
-        return Card("每日走勢") {
+        return Card(String(localized: "每日走勢", bundle: .l10n)) {
             Chart {
                 ForEach(daily) { item in
                     BarMark(x: .value("日期", item.date, unit: .day), y: .value("金額", item.amount))
@@ -203,20 +204,28 @@ private struct StatsContent: View {
     // MARK: - 收支趨勢
 
     private func trendCard(_ monthly: [MonthlyTotal]) -> some View {
-        Card("近 6 個月收支") {
+        Card(String(localized: "近 6 個月收支", bundle: .l10n)) {
             Chart {
                 ForEach(monthly) { item in
-                    LineMark(x: .value("月份", "\(item.month.month)月"), y: .value("金額", item.income))
-                        .foregroundStyle(by: .value("類型", "收入"))
-                        .symbol(by: .value("類型", "收入"))
-                    LineMark(x: .value("月份", "\(item.month.month)月"), y: .value("金額", item.expense))
-                        .foregroundStyle(by: .value("類型", "支出"))
-                        .symbol(by: .value("類型", "支出"))
+                    LineMark(x: .value("月份", monthLabel(item.month)), y: .value("金額", item.income))
+                        .foregroundStyle(by: .value("類型", incomeLabel))
+                        .symbol(by: .value("類型", incomeLabel))
+                    LineMark(x: .value("月份", monthLabel(item.month)), y: .value("金額", item.expense))
+                        .foregroundStyle(by: .value("類型", expenseLabel))
+                        .symbol(by: .value("類型", expenseLabel))
                 }
             }
-            .chartForegroundStyleScale(["收入": Theme.income, "支出": Theme.expense])
+            .chartForegroundStyleScale([incomeLabel: Theme.income, expenseLabel: Theme.expense])
             .frame(height: 200)
         }
+    }
+
+    private var incomeLabel: String { TransactionKind.income.localizedName }
+    private var expenseLabel: String { TransactionKind.expense.localizedName }
+
+    /// 圖表 X 軸的月份（中文「12月」、英文「Dec」）。
+    private func monthLabel(_ month: LedgerMonth) -> String {
+        DayKey(year: month.year, month: month.month, day: 1).date().formatted(.dateTime.month(.abbreviated).locale(L10n.locale))
     }
 
     private func percent(_ amount: Int, of total: Int) -> Int {

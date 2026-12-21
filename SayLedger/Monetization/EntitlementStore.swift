@@ -46,7 +46,7 @@ final class EntitlementStore {
             removeAdsProduct = try await Product.products(for: [MonetizationConfig.removeAdsProductID]).first
         } catch {
             Telemetry.record(error, context: "load_products")
-            message = "暫時無法取得商品資訊，請稍後再試。"
+            message = String(localized: "暫時無法取得商品資訊，請稍後再試。", bundle: .l10n)
         }
     }
 
@@ -62,11 +62,11 @@ final class EntitlementStore {
                 await refresh()
             case .unverified:
                 Telemetry.log(.purchaseResult(result: "unverified"))
-                message = "無法驗證這筆購買，請稍後用「恢復購買」再試一次。"
+                message = String(localized: "無法驗證這筆購買，請稍後用「恢復購買」再試一次。", bundle: .l10n)
             }
         case .pending:
             Telemetry.log(.purchaseResult(result: "pending"))
-            message = "購買等待確認中（例如家長同意），完成後會自動解鎖。"
+            message = String(localized: "購買等待確認中（例如家長同意），完成後會自動解鎖。", bundle: .l10n)
         case .userCancelled:
             Telemetry.log(.purchaseResult(result: "cancelled"))
         @unknown default:
@@ -80,11 +80,13 @@ final class EntitlementStore {
             try await AppStore.sync()
             await refresh()
             Telemetry.log(.restorePurchase(result: hasRemovedAds ? "restored" : "nothing"))
-            message = hasRemovedAds ? "已恢復「移除廣告」。" : "這個 Apple 帳號沒有可恢復的購買。"
+            message = hasRemovedAds
+                ? String(localized: "已恢復「移除廣告」。", bundle: .l10n)
+                : String(localized: "這個 Apple 帳號沒有可恢復的購買。", bundle: .l10n)
         } catch {
             Telemetry.log(.restorePurchase(result: "failed"))
             Telemetry.record(error, context: "restore_purchase")
-            message = "恢復購買失敗：\(error.localizedDescription)"
+            message = String(localized: "恢復購買失敗：\(error.localizedDescription)", bundle: .l10n)
         }
     }
 }

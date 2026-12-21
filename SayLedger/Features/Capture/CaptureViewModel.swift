@@ -85,12 +85,12 @@ final class CaptureViewModel {
 
     private func runListening() async {
         guard await VoiceInputService.requestPermissions() else {
-            fallBackToTyping("沒有麥克風或語音辨識權限。可以到「設定」開啟，或用鍵盤上的 🎙 聽寫。", reason: "no_permission")
+            fallBackToTyping(String(localized: "沒有麥克風或語音辨識權限。可以到「設定」開啟，或用鍵盤上的 🎙 聽寫。", bundle: .l10n), reason: "no_permission")
             return
         }
         guard phase == .listening else { return }
         do {
-            let stream = try await voice.start()
+            let stream = try await voice.start(localeIdentifier: L10n.parsingLanguage.speechLocaleIdentifier)
             // 啟動麥克風期間使用者可能已經按了「改用打字」或關掉面板
             guard phase == .listening, !Task.isCancelled else {
                 voice.cancel()
@@ -106,7 +106,7 @@ final class CaptureViewModel {
         } catch {
             Telemetry.record(error, context: "voice_recognition")
             if transcript.isEmpty {
-                fallBackToTyping("沒聽到聲音，可以改用打字或鍵盤上的 🎙 聽寫。", reason: "recognition_error")
+                fallBackToTyping(String(localized: "沒聽到聲音，可以改用打字或鍵盤上的 🎙 聽寫。", bundle: .l10n), reason: "recognition_error")
             } else {
                 finishListening()
             }
@@ -135,7 +135,7 @@ final class CaptureViewModel {
         guard phase == .listening else { return }
         let text = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
-            fallBackToTyping("沒聽到內容，可以改用打字。", reason: "empty_transcript")
+            fallBackToTyping(String(localized: "沒聽到內容，可以改用打字。", bundle: .l10n), reason: "empty_transcript")
             return
         }
         voiceTrace?.set("result", "transcribed")
@@ -186,7 +186,7 @@ final class CaptureViewModel {
     private func runParser(_ text: String, source: TransactionSource) {
         // 解析＋建立確認卡的耗時：規則引擎應該是毫秒級，變慢代表詞彙或帳本資料量出問題
         let segments = Telemetry.measure("capture_parse") { trace in
-            let segments = RuleParser.parseSegments(text, context: store.parseContext())
+            let segments = RuleParser.parseSegments(text, context: store.parseContext(), language: L10n.parsingLanguage.parserLanguage)
             drafts = segments.map { store.makeDraft(from: $0, source: source) }
             trace.set("segments", segments.count)
             trace.set("items", segments.map(\.items.count).reduce(0, +))
@@ -202,9 +202,9 @@ final class CaptureViewModel {
             warnings: warnings.map(Self.warningCode)
         ))
         if warnings.contains(.truncatedText) {
-            notice = "超過 \(RuleParser.maxLength) 字，後面的內容沒有解析。"
+            notice = String(localized: "超過 \(RuleParser.maxLength) 字，後面的內容沒有解析。", bundle: .l10n)
         } else if warnings.contains(.tooManyItems) {
-            notice = "一個地點最多拆 \(RuleParser.maxItems) 筆，其餘請再記一次。"
+            notice = String(localized: "一個地點最多拆 \(RuleParser.maxItems) 筆，其餘請再記一次。", bundle: .l10n)
         } else {
             notice = nil
         }

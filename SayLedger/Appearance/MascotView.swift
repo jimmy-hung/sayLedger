@@ -20,7 +20,7 @@ struct MascotView: View {
         }
         .frame(width: size, height: size)
         .accessibilityElement()
-        .accessibilityLabel("\(spec.name)：\(mood.displayName)")
+        .accessibilityLabel("\(spec.displayName)：\(mood.displayName)")
     }
 }
 
@@ -49,7 +49,7 @@ struct MascotGreetingCard: View {
                 .background(Circle().fill(Theme.mascotBackground).frame(width: 104, height: 104))
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(current.text)
+                Text(L10n.dynamic(current.text))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -58,7 +58,7 @@ struct MascotGreetingCard: View {
                     .background(Theme.bubble, in: RoundedRectangle(cornerRadius: 14))
                     .id(current.text)
                     .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .leading)))
-                Text("點我聊天・長按直接說給\(spec.name)聽")
+                Text("點我聊天・長按直接說給\(spec.displayName)聽")
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
@@ -70,7 +70,7 @@ struct MascotGreetingCard: View {
         .sensoryFeedback(.impact(weight: .light), trigger: tapCount)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction(named: "直接說給\(spec.name)聽") { router.isCapturing = true }
+        .accessibilityAction(named: "直接說給\(spec.displayName)聽") { router.isCapturing = true }
     }
 
     private func tap() {

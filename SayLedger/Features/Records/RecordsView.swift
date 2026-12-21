@@ -135,7 +135,8 @@ private struct RecordsList: View {
         .themedScreen()
         .overlay {
             if items.isEmpty {
-                EmptyHint(symbol: "tray", title: "沒有符合的紀錄", message: "換個期間或篩選條件試試。", mood: .confused)
+                EmptyHint(symbol: "tray", title: String(localized: "沒有符合的紀錄", bundle: .l10n),
+                          message: String(localized: "換個期間或篩選條件試試。", bundle: .l10n), mood: .confused)
             }
         }
         .sheet(item: $editing) { transaction in
@@ -166,18 +167,25 @@ private struct RecordsList: View {
 
     private func delete(_ targets: [LedgerTransaction]) {
         store.softDelete(targets)
-        toast.show(targets.count > 1 ? "已刪除 \(targets.count) 筆" : "已刪除「\(targets[0].displayName)」", actionTitle: "復原") { [store] in
+        let message = targets.count > 1
+            ? String(localized: "已刪除 \(targets.count) 筆", bundle: .l10n)
+            : String(localized: "已刪除「\(targets[0].displayName)」", bundle: .l10n)
+        toast.show(message, actionTitle: String(localized: "復原", bundle: .l10n)) { [store] in
             store.restore(targets)
         }
     }
 
     private var filterChips: [String] {
         var chips: [String] = []
-        if !filter.kinds.isEmpty { chips.append(filter.kinds.map(\.displayName).sorted().joined(separator: "、")) }
-        if !filter.categoryIDs.isEmpty { chips.append("分類 \(filter.categoryIDs.count) 個") }
-        if !filter.accountIDs.isEmpty { chips.append("帳戶 \(filter.accountIDs.count) 個") }
+        if !filter.kinds.isEmpty {
+            chips.append(filter.kinds.map(\.localizedName).sorted().formatted(.list(type: .and).locale(L10n.locale)))
+        }
+        if !filter.categoryIDs.isEmpty { chips.append(String(localized: "分類 \(filter.categoryIDs.count) 個", bundle: .l10n)) }
+        if !filter.accountIDs.isEmpty { chips.append(String(localized: "帳戶 \(filter.accountIDs.count) 個", bundle: .l10n)) }
         if filter.minAmount != nil || filter.maxAmount != nil {
-            chips.append("金額 \(filter.minAmount.map(String.init) ?? "0")～\(filter.maxAmount.map(String.init) ?? "∞")")
+            let lower = filter.minAmount.map(String.init) ?? "0"
+            let upper = filter.maxAmount.map(String.init) ?? "∞"
+            chips.append(String(localized: "金額 \(lower)～\(upper)", bundle: .l10n))
         }
         return chips
     }
@@ -321,6 +329,7 @@ private struct GroupRow<RowContent: View>: View {
 
     private var title: String {
         let merchant = members.first?.merchant ?? ""
-        return (merchant.isEmpty ? "多品項" : merchant) + "・\(members.count) 項"
+        let head = merchant.isEmpty ? String(localized: "多品項", bundle: .l10n) : merchant
+        return head + String(localized: "・\(members.count) 項", bundle: .l10n)
     }
 }

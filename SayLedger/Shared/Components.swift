@@ -14,7 +14,7 @@ struct MoneyText: View {
         Text(text)
             .monospacedDigit()
             .foregroundStyle(kind.map(Theme.color(for:)) ?? Theme.ink)
-            .accessibilityLabel(privacyMode ? "金額已隱藏" : text)
+            .accessibilityLabel(privacyMode ? String(localized: "金額已隱藏", bundle: .l10n) : text)
     }
 
     private var text: String {

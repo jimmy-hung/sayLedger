@@ -87,8 +87,8 @@ private struct HomeContent: View {
 
     var body: some View {
         if recent.isEmpty {
-            EmptyHint(symbol: "mic.circle", title: "還沒有任何紀錄",
-                      message: "點下方中間的「記一筆」，說一句「午餐牛肉麵180用現金」就好。")
+            EmptyHint(symbol: "mic.circle", title: String(localized: "還沒有任何紀錄", bundle: .l10n),
+                      message: String(localized: "點下方中間的「記一筆」，說一句「午餐牛肉麵180用現金」就好。", bundle: .l10n))
                 .padding(.top, 40)
         } else {
             let state = mascotState
@@ -109,14 +109,14 @@ private struct HomeContent: View {
         let today = store.today
         if let latest = recent.first, latest.day < today,
            PeriodCalculator.dayCount(of: latest.day...today) > 4 {
-            return (.sleeping, "呼…好久不見，記一筆叫醒我吧")
+            return (.sleeping, String(localized: "呼…好久不見，記一筆叫醒我吧", bundle: .l10n))
         }
         if let total = budgets.first(where: { $0.categoryID == nil }), total.amount > 0 {
             let ratio = Double(current.expense) / Double(total.amount)
-            if ratio >= 1 { return (.crying, "嗚…這個月超支了，下個月一起加油") }
-            if ratio >= 0.8 { return (.worried, "預算快用完了，要省一點喔") }
+            if ratio >= 1 { return (.crying, String(localized: "嗚…這個月超支了，下個月一起加油", bundle: .l10n)) }
+            if ratio >= 0.8 { return (.worried, String(localized: "預算快用完了，要省一點喔", bundle: .l10n)) }
         }
-        return (.idle, "今天也要記帳喔！")
+        return (.idle, String(localized: "今天也要記帳喔！", bundle: .l10n))
     }
 
     // MARK: - 結餘
@@ -140,15 +140,20 @@ private struct HomeContent: View {
                     .font(.system(size: 34, weight: .bold))
             }
             HStack {
-                labeledAmount("收入", totals.income, kind: .income)
+                labeledAmount(String(localized: "收入", bundle: .l10n), totals.income, kind: .income)
                 Spacer()
-                labeledAmount("支出", totals.expense, kind: .expense)
+                labeledAmount(String(localized: "支出", bundle: .l10n), totals.expense, kind: .expense)
                 Spacer()
-                labeledAmount("日均支出", totals.expense / max(elapsedDays, 1), kind: nil)
+                labeledAmount(String(localized: "日均支出", bundle: .l10n), totals.expense / max(elapsedDays, 1), kind: nil)
             }
             if previousExpense > 0 {
                 Label {
-                    Text("比上月同期\(difference >= 0 ? "多" : "少")花 \(masked(abs(difference)))")
+                    // 整句分開寫，「多／少」不能當參數塞進去（其他語言語序不同）
+                    if difference >= 0 {
+                        Text("比上月同期多花 \(masked(abs(difference)))")
+                    } else {
+                        Text("比上月同期少花 \(masked(abs(difference)))")
+                    }
                 } icon: {
                     Image(systemName: difference >= 0 ? "arrow.up.right" : "arrow.down.right")
                 }
@@ -174,7 +179,7 @@ private struct HomeContent: View {
             let ratio = Double(spent) / Double(total.amount)
             let remainingDays = max(PeriodCalculator.remainingDays(in: range, today: store.today), 1)
             let left = total.amount - spent
-            Card("預算") {
+            Card(String(localized: "預算", bundle: .l10n)) {
                 ProgressView(value: min(ratio, 1))
                     .tint(budgetColor(ratio))
                 HStack {
@@ -234,7 +239,7 @@ private struct HomeContent: View {
         let totals = LedgerAnalytics.byCategory(transactions, kind: .expense, in: range)
         if !totals.isEmpty {
             let top = Array(totals.prefix(5))
-            Card("本月支出分布") {
+            Card(String(localized: "本月支出分布", bundle: .l10n)) {
                 HStack(alignment: .center, spacing: 16) {
                     Chart(LedgerAnalytics.collapse(totals)) { item in
                         SectorMark(angle: .value("金額", item.amount), innerRadius: .ratio(0.62), angularInset: 1.5)
@@ -261,7 +266,7 @@ private struct HomeContent: View {
     // MARK: - 近期紀錄
 
     private var recentCard: some View {
-        Card("近期紀錄") {
+        Card(String(localized: "近期紀錄", bundle: .l10n)) {
             ForEach(recent) { transaction in
                 Button {
                     editing = transaction

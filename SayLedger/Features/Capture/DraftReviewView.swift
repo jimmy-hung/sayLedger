@@ -29,7 +29,7 @@ struct DraftReviewView: View {
             Section {
                 Picker("類型", selection: $draft.kind) {
                     ForEach(TransactionKind.allCases, id: \.self) { kind in
-                        Text(kind.displayName).tag(kind)
+                        Text(kind.localizedName).tag(kind)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -102,15 +102,19 @@ struct DraftReviewView: View {
 
     private var saveTitle: String {
         let count = draft.includedItems.count
-        return count > 1 ? "存入 \(count) 筆" : "存入"
+        return count > 1 ? String(localized: "存入 \(count) 筆", bundle: .l10n) : String(localized: "存入", bundle: .l10n)
     }
 
     @ViewBuilder
     private var paymentSection: some View {
         Section {
-            PaymentPicker(title: draft.kind == .transfer ? "轉出帳戶" : "付款方式", selection: $draft.payment, accounts: accounts)
+            PaymentPicker(
+                title: draft.kind == .transfer ? String(localized: "轉出帳戶", bundle: .l10n) : String(localized: "付款方式", bundle: .l10n),
+                selection: $draft.payment,
+                accounts: accounts
+            )
             if draft.kind == .transfer {
-                PaymentPicker(title: "轉入帳戶", selection: $draft.transferTo, accounts: accounts)
+                PaymentPicker(title: String(localized: "轉入帳戶", bundle: .l10n), selection: $draft.transferTo, accounts: accounts)
             }
         } footer: {
             PaymentHint(draft: draft)
@@ -147,11 +151,10 @@ struct PaymentHint: View {
             Text("這句沒有提到付款方式，請選一個。")
                 .foregroundStyle(Theme.expense)
         } else if draft.isUsingDefaultPayment {
-            Text("沒有提到付款方式，已預設為\(LedgerStore.defaultPaymentName)，可點選更改。")
+            Text("沒有提到付款方式，已預設為「\(draft.defaultedPaymentName ?? "")」，可點選更改。")
                 .foregroundStyle(Theme.warning)
         } else if case .new(let name) = draft.payment {
-            Text("「\(name)」還不在帳戶清單，存入時會自動新增"
-                 + "（不計入淨資產，可到「我的 → 帳戶」調整）。")
+            Text("「\(name)」還不在帳戶清單，存入時會自動新增（不計入淨資產，可到「我的 → 帳戶」調整）。")
         }
     }
 }

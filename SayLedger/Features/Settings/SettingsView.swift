@@ -9,6 +9,9 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.autoListen) var autoListen = true
     @AppStorage(SettingsKey.silenceSeconds) var silenceSeconds = 2.0
     @AppStorage(SettingsKey.analyticsEnabled) var analyticsEnabled = true
+    @AppStorage(L10n.storageKey) var languageRaw = ""
+    @AppStorage(L10n.parsingStorageKey) var parsingRaw = ""
+    @AppStorage(Announcements.lastSeenKey) var lastSeenAnnouncement = ""
 
     private var netAssets: Int {
         accounts.filter { $0.includeInTotal && !$0.archived }.map(\.balance).reduce(0, +)
@@ -53,13 +56,42 @@ struct SettingsView: View {
                             MascotView(mood: .idle, size: 40)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("風格與吉祥物")
-                                Text("\(AppearanceStore.shared.currentTheme.name)・\(AppearanceStore.shared.mascot.name)")
+                                Text("\(AppearanceStore.shared.currentTheme.displayName)・\(AppearanceStore.shared.mascot.displayName)")
                                     .font(.caption)
                                     .foregroundStyle(Theme.muted)
                             }
                         }
                     }
                     .trackTap("appearance_theme", screen: "settings")
+                }
+
+                Section {
+                    NavigationLink {
+                        AnnouncementsView()
+                    } label: {
+                        HStack {
+                            Label("公告", systemImage: "megaphone")
+                            Spacer()
+                            if Announcements.hasUnread(lastSeen: lastSeenAnnouncement) {
+                                Text("新").font(.caption.bold()).foregroundStyle(.white)
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .background(Capsule().fill(Theme.expense))
+                            }
+                        }
+                    }
+                    .trackTap("announcements", screen: "settings")
+                }
+
+                Section {
+                    Picker(selection: languageBinding) {
+                        ForEach(AppLanguage.allCases) { Text(verbatim: $0.nativeName).tag($0) }
+                    } label: {
+                        Label("語言", systemImage: "globe")
+                    }
+                } header: {
+                    Text("語言 Language")
+                } footer: {
+                    Text("記帳解析目前支援中文和英文，詳見「公告」。")
                 }
 
                 Section {
@@ -75,6 +107,9 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Picker("記帳語言", selection: parsingBinding) {
+                        ForEach(ParsingLanguage.allCases) { Text(verbatim: $0.displayName).tag($0) }
+                    }
                     Toggle("打開記一筆時自動聆聽", isOn: $autoListen)
                     Stepper(value: $silenceSeconds, in: 1...5, step: 0.5) {
                         Text("說完停頓 \(silenceSeconds.formatted(.number.precision(.fractionLength(0...1)))) 秒自動整理")
@@ -82,7 +117,7 @@ struct SettingsView: View {
                 } header: {
                     Text("語音")
                 } footer: {
-                    Text("語音辨識優先在裝置上進行，不會上傳錄音。")
+                    Text("記帳語言決定語音辨識要聽中文還是英文；打字時會自動判斷。語音辨識優先在裝置上進行，不會上傳錄音。")
                 }
 
                 Section {
@@ -101,6 +136,24 @@ struct SettingsView: View {
             .themedScreen()
             .navigationTitle("我的")
         }
+    }
+
+    private var languageBinding: Binding<AppLanguage> {
+        Binding(
+            get: { AppLanguage(rawValue: languageRaw) ?? AppLanguage.preferredBySystem() },
+            set: { newValue in
+                Telemetry.tap("language_\(newValue.rawValue)", screen: "settings")
+                languageRaw = newValue.rawValue
+            }
+        )
+    }
+
+    /// 沒選過時跟著介面語言（中文介面聽中文，其他聽英文）。
+    private var parsingBinding: Binding<ParsingLanguage> {
+        Binding(
+            get: { ParsingLanguage(rawValue: parsingRaw) ?? L10n.language.defaultParsingLanguage },
+            set: { parsingRaw = $0.rawValue }
+        )
     }
 
     private var appVersion: String {
