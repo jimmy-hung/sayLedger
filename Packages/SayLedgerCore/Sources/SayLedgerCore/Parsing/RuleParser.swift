@@ -9,26 +9,70 @@ public enum RuleParser {
     public static let maxItems = 10
 
     public static func parse(_ input: String, context: ParseContext) -> ParseDraft {
+        let prepared = prepare(input, context: context)
+        let payments = PaymentExtractor(accountNames: context.accountNames)
+        if let transfer = parseTransfer(prepared.text, payments: payments, day: prepared.day, rawText: input) {
+            return transfer
+        }
+        return parseBody(prepared.text, day: prepared.day, warnings: prepared.warnings, rawText: input, context: context)
+    }
+
+    /// 一句話提到多個地點（「在全家買咖啡45，再去全聯買衛生紙199」）時，依地點切成多段，每段各自一份草稿。
+    ///
+    /// - 每段有自己的商家、品項與付款方式（付款方式只看該段段尾）。
+    /// - 只有最後一段講付款方式時，視為整句共用，套用到每一段（沿用「句尾講一次套用整組」）。
+    /// - 日期、收入／支出整句共用。
+    /// - 只有一個地點時，結果與 `parse` 完全相同（回傳單一元素）。
+    public static func parseSegments(_ input: String, context: ParseContext) -> [ParseDraft] {
+        let prepared = prepare(input, context: context)
+        let payments = PaymentExtractor(accountNames: context.accountNames)
+        if let transfer = parseTransfer(prepared.text, payments: payments, day: prepared.day, rawText: input) {
+            return [transfer]
+        }
+        let pieces = StoreSegmenter(customAliases: context.merchantAliases).split(prepared.text)
+        guard pieces.count >= 2 else {
+            // 用切段器處理過的文字：「然後去買麵包」沒有新地點時已被改寫成「在買麵包」併回，品名不會殘留「去」
+            let text = pieces.first ?? prepared.text
+            return [parseBody(text, day: prepared.day, warnings: prepared.warnings, rawText: input, context: context)]
+        }
+        var drafts = pieces.enumerated().map { index, piece in
+            parseBody(piece, day: prepared.day, warnings: index == 0 ? prepared.warnings : [], rawText: input, context: context)
+        }
+        let namedPayments = drafts.map(\.paymentName)
+        if let last = drafts.last, last.paymentName != nil, namedPayments.dropLast().allSatisfy({ $0 == nil }) {
+            for index in drafts.indices {
+                drafts[index].paymentName = last.paymentName
+                drafts[index].isNewPayment = last.isNewPayment
+            }
+        }
+        return drafts
+    }
+
+    /// 截斷 → 正規化 → 日期 → 中文金額。整句只做一次，切段前完成，日期才會套用到每一段。
+    private static func prepare(_ input: String, context: ParseContext) -> (text: String, day: DayKey, warnings: [ParseWarning]) {
         var warnings: [ParseWarning] = []
         var text = input
         if text.count > maxLength {
             text = String(text.prefix(maxLength))
             warnings.append(.truncatedText)
         }
-
         text = TextNormalizer.normalizeForParsing(text)
         let dated = DateExtractor(today: context.today, calendar: context.calendar).extract(from: text)
-        text = ItemExtractor.convertChineseAmounts(dated.rest)
+        return (ItemExtractor.convertChineseAmounts(dated.rest), dated.day, warnings)
+    }
 
+    /// 付款方式 → 商家 → 總額 → 收入判斷 → 品項 → 分類。
+    private static func parseBody(
+        _ text: String, day: DayKey, warnings initialWarnings: [ParseWarning], rawText input: String,
+        context: ParseContext
+    ) -> ParseDraft {
+        var warnings = initialWarnings
         let payments = PaymentExtractor(accountNames: context.accountNames)
-        if let transfer = parseTransfer(text, payments: payments, day: dated.day, rawText: input) {
-            return transfer
-        }
-
         let trimmedTail = text.trimmingCharacters(in: CharacterSet(charactersIn: ",、; "))
         let payment = payments.extract(from: trimmedTail)
         let merchantResult = MerchantExtractor(customAliases: context.merchantAliases).extract(from: payment.rest)
         let totalResult = ItemExtractor.extractTotal(from: merchantResult.rest)
+        // 收入判斷看整句原文（切段後也一樣），避免「薪水」只出現在某一段時其他段被當成支出
         let kind: TransactionKind = BuiltinVocabulary.incomeKeywords.contains { input.contains($0) } ? .income : .expense
         var extracted = ItemExtractor.extractItems(
             from: totalResult.rest, total: totalResult.total, totalCoversAll: totalResult.coversAll
@@ -60,7 +104,7 @@ public enum RuleParser {
 
         return ParseDraft(
             kind: kind,
-            day: dated.day,
+            day: day,
             merchant: merchantResult.merchant,
             paymentName: payment.name,
             isNewPayment: payment.isNew,

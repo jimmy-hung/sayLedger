@@ -68,7 +68,7 @@ public struct ParseDraft: Sendable, Equatable {
     public var kind: TransactionKind
     public var day: DayKey
     public var merchant: String?
-    /// 付款方式（轉帳時為轉出帳戶）。nil 代表沒講，確認卡必須要求補上，不可套預設值。
+    /// 付款方式（轉帳時為轉出帳戶）。nil 代表沒講；解析層不套預設值，由 App 決定（目前預設現金）。
     public var paymentName: String?
     /// 付款方式是不是帳本裡還沒有的新名稱（存入時自動新增）。
     public var isNewPayment: Bool
