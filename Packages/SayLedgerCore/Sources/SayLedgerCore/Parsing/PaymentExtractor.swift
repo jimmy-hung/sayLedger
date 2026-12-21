@@ -11,6 +11,18 @@ struct PaymentExtractor {
     }
 
     func extract(from text: String) -> Result {
+        // 0. 名稱本身帶「支付／付」的已知付款方式（全支付、街口支付、悠遊付）要先比對，
+        //    否則「用全支付」會被下面的「用X支付」切成「全」
+        if let known = knownSuffix(of: text), known.hasSuffix("支付") || known.hasSuffix("付") {
+            return makeResult(raw: known, rest: Self.droppingPaymentVerb(String(text.dropLast(known.count))))
+        }
+        // 0b. 已知付款方式 + 付：「現金付」「悠遊卡付的」
+        if let match = RegexHelper.firstMatch("(?:付的|付)$", in: text) {
+            let head = String(text[..<match.range.lowerBound])
+            if let known = knownSuffix(of: head) {
+                return makeResult(raw: known, rest: Self.droppingPaymentVerb(String(head.dropLast(known.count))))
+            }
+        }
         // 1. 用X付款／用X付／用X支付／用X結帳／用X付的
         if let match = RegexHelper.firstMatch("用(.+?)(?:付款|支付|結帳|付的|付錢|付)$", in: text),
            let raw = match.group(1) {
@@ -33,11 +45,16 @@ struct PaymentExtractor {
         }
         // 4. 句尾直接講已知付款方式：「午餐180現金」
         if let known = knownSuffix(of: text) {
-            var rest = String(text.dropLast(known.count))
-            if rest.hasSuffix("用") || rest.hasSuffix("刷") { rest.removeLast() }
-            return makeResult(raw: known, rest: rest)
+            return makeResult(raw: known, rest: Self.droppingPaymentVerb(String(text.dropLast(known.count))))
         }
         return Result(name: nil, isNew: false, rest: text)
+    }
+
+    /// 付款方式前的動詞：「用」「刷」「嗶」（嗶悠遊卡）。
+    private static func droppingPaymentVerb(_ text: String) -> String {
+        var rest = text
+        if rest.hasSuffix("用") || rest.hasSuffix("刷") || rest.hasSuffix("嗶") { rest.removeLast() }
+        return rest
     }
 
     /// 把口語名稱對應到帳本裡的帳戶名稱；對不到就回傳正規化後的新名稱。

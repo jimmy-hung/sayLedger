@@ -16,7 +16,7 @@ enum BuiltinVocabulary {
 
     /// 商家別名 → 正規名稱。
     static let merchantAliases: [String: [String]] = [
-        "7-ELEVEN": ["7-ELEVEN", "7-11", "711", "seven", "小七", "統一超商"],
+        "7-ELEVEN": ["7-ELEVEN", "7-11", "711", "seven", "小七", "小7", "統一超商"],
         "全家便利商店": ["全家便利商店", "FamilyMart", "全家"],
         "萊爾富": ["萊爾富", "Hi-Life"],
         "全聯": ["全聯福利中心", "全聯"],
@@ -30,21 +30,37 @@ enum BuiltinVocabulary {
 
     /// 付款方式別名 → 正規名稱。
     static let paymentAliases: [String: [String]] = [
-        "現金": ["現金"],
+        "現金": ["現金", "付現"],
         "銀行帳戶": ["銀行帳戶", "銀行", "轉帳", "匯款"],
         "悠遊卡": ["悠遊卡"],
-        "一卡通": ["一卡通"],
-        "街口支付": ["街口支付", "街口"],
+        "悠遊付": ["悠遊付"],
+        "一卡通": ["一卡通", "iPASS"],
+        "iPASS MONEY": ["iPASS MONEY", "一卡通MONEY"],
+        "街口支付": ["街口支付", "街口Pay", "JKOPay", "街口"],
         "LINE Pay": ["LINE Pay", "LinePay"],
         "Apple Pay": ["Apple Pay", "ApplePay"],
+        "Google Pay": ["Google Pay", "GooglePay"],
+        "Samsung Pay": ["Samsung Pay", "SamsungPay"],
+        "台灣Pay": ["台灣Pay", "台灣 Pay", "TaiwanPay"],
         "全支付": ["全支付"],
+        "全盈+PAY": ["全盈+PAY", "全盈PAY", "全盈支付", "全盈"],
+        "icash Pay": ["icash Pay", "icashPay", "icash"],
+        "Pi 拍錢包": ["Pi 拍錢包", "Pi拍錢包", "拍錢包", "Pi錢包"],
+        "中油Pay": ["中油Pay"],
         "信用卡": ["信用卡", "刷卡"]
     ]
 
+    /// 品名本身就以贅字開頭的，不可剝（「和牛」不是「和」+「牛」）。
+    static let fillerExceptions = ["和牛", "吃到飽"]
+
     /// 句子開頭的贅字，會反覆剝除。
+    /// 時段只放不會和餐別撞名的（不放「下午」，避免「下午茶」被剝成「茶」）。
     static let leadingFillers = [
         "我", "今天", "剛剛", "剛才", "在", "也", "還", "另外", "又",
-        "買了", "買", "點了", "吃了", "喝了"
+        "早上", "上午", "中午", "晚上",
+        // 品項之間口語的承接詞：「咖啡45然後買了麵包35」「洗髮精199和牙膏89」
+        "然後", "還有", "以及", "加上", "順便", "和", "跟",
+        "買了", "買", "點了", "吃了", "喝了", "吃", "喝"
     ]
 
     /// 品項之間的連接詞。「加」另外處理（兩邊都要 ≥2 字才拆，避免「蛋餅加蛋」被拆開）。
@@ -58,7 +74,7 @@ enum BuiltinVocabulary {
     static let mealPrefixes = ["早午餐", "早餐", "午餐", "晚餐", "宵夜", "下午茶"]
 
     /// 無意義的殘留片段。
-    static let junkFragments: Set<String> = ["入", "存入", "付款", "付", "支付", "用", "刷", "元", "塊"]
+    static let junkFragments: Set<String> = ["入", "存入", "付款", "付", "支付", "用", "刷", "嗶", "元", "塊"]
 
     /// 注音選字常見的錯字 → 建議。只用來「詢問」，不會自動改。
     static let typoSuggestions: [(original: String, suggestion: String)] = [

@@ -234,6 +234,77 @@ struct ParsingExtraTests {
         #expect(draft.items[1].amount == nil)
     }
 
+    @Test("時段＋$金額＋街口Pay：不殘留在品名", arguments: [
+        "早上在seven買了復航飯糰加大杯冰拿鐵花了$95用街口Pay",
+        "早上在seven買了復航飯糰加大杯冰拿鐵花了NT$95用街口 Pay",
+        "早上在seven買了復航飯糰加大杯冰拿鐵花了95用街口支付"
+    ])
+    func timeWordCurrencyAndJkoPay(text: String) {
+        let draft = Fixture.parse(text)
+        #expect(draft.merchant == "7-ELEVEN")
+        #expect(draft.paymentName == "街口支付")
+        #expect(draft.items.map(\.name) == ["復航飯糰", "大杯冰拿鐵"])
+        #expect(draft.items.map(\.amount) == [48, 47])
+        #expect(draft.sharedTotal == 95)
+    }
+
+    @Test("下午茶不被當成時段剝掉")
+    func afternoonTeaKept() {
+        #expect(Fixture.parse("下午茶120現金").items.map(\.name) == ["下午茶"])
+    }
+
+    @Test("口語付款方式", arguments: [
+        ("中午便當100付現", "現金"),
+        ("晚上吃牛肉麵180現金付", "現金"),
+        ("計程車250用台灣Pay", "台灣Pay"),
+        ("計程車250用台灣 Pay", "台灣Pay"),
+        ("在家樂福買菜花了560用全支付", "全支付"),
+        ("加油1200元用中油Pay", "中油Pay"),
+        ("捷運30嗶悠遊卡", "悠遊卡"),
+        ("公車15嗶一卡通", "一卡通"),
+        ("在7-11買了御飯糰加茶葉蛋共48元用iPASS", "一卡通"),
+        ("在康是美買了洗髮精199和牙膏89用全盈支付", "全盈+PAY"),
+        ("在全家買了咖啡45用icash", "icash Pay"),
+        ("喝珍奶60悠遊付", "悠遊付"),
+        ("午餐150用Google Pay", "Google Pay")
+    ])
+    func spokenPayments(text: String, payment: String) {
+        let draft = Fixture.parse(text)
+        #expect(draft.paymentName == payment)
+        // 付款方式不可殘留成品項
+        #expect(draft.items.allSatisfy { $0.amount != nil })
+    }
+
+    @Test("口語品項：贅字、承接詞、同行者、總額說法", arguments: [
+        ("晚上吃牛肉麵180現金付", ["牛肉麵"], [180]),
+        ("在全聯買衛生紙199，總共是199元用信用卡", ["衛生紙"], [199]),
+        ("在康是美買了洗髮精199和牙膏89用全盈支付", ["洗髮精", "牙膏"], [199, 89]),
+        ("在全家買了咖啡45然後買了麵包35", ["咖啡", "麵包"], [45, 35]),
+        ("下午茶在路易莎買了蛋糕加拿鐵花了150", ["蛋糕", "拿鐵"], [75, 75]),
+        ("在家樂福買東西花了TWD 300", ["東西"], [300]),
+        ("午餐跟同事吃拉麵220用街口", ["拉麵"], [220]),
+        ("晚餐跟朋友一起吃火鍋800刷卡", ["火鍋"], [800]),
+        ("珍奶跟雞排共120", ["珍奶", "雞排"], [60, 60])
+    ] as [(String, [String], [Int])])
+    func spokenItems(text: String, names: [String], amounts: [Int]) {
+        let draft = Fixture.parse(text)
+        #expect(draft.items.map(\.name) == names)
+        #expect(draft.items.map(\.amount) == amounts.map(Optional.some))
+    }
+
+    @Test("以贅字開頭的品名不可剝", arguments: [
+        ("和牛便當350現金", "和牛便當"),
+        ("吃到飽599刷卡", "吃到飽")
+    ])
+    func fillerLikeNamesKept(text: String, name: String) {
+        #expect(Fixture.parse(text).items.map(\.name) == [name])
+    }
+
+    @Test("小7 → 7-ELEVEN")
+    func smallSevenAlias() {
+        #expect(Fixture.parse("在小7買了飯糰35元").merchant == "7-ELEVEN")
+    }
+
     @Test("單一品項不需要選擇組合")
     func singleItemHasNoSharedTotal() {
         let draft = Fixture.parse("午餐花了180現金")

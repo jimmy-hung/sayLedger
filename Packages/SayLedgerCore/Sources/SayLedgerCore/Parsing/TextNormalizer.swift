@@ -27,6 +27,8 @@ public enum TextNormalizer {
         result = RegexHelper.replacing("\\s+", in: result) { _ in " " }
         result = result.trimmingCharacters(in: .whitespaces)
         result = RegexHelper.replacing("(?<=[^A-Za-z]) | (?=[^A-Za-z])", in: result) { _ in "" }
+        // 4. 去掉金額前的貨幣符號（$95、NT$95、NTD 95、TWD 95），否則「花了$95」抓不到總額、「$」還會殘留在品名
+        result = RegexHelper.replacing("(?i)(?:NT\\$|NTD|TWD|\\$)(?=[0-9])", in: result) { _ in "" }
         return result
     }
 

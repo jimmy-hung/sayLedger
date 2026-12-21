@@ -84,7 +84,7 @@ enum ItemExtractor {
 
     /// 「花了95」「總共130」→ 總額。
     static func extractTotal(from text: String) -> TotalResult {
-        let pattern = "(?:總共花了|一共花了|共花了|花了|總共|一共|合計|總計|共)([0-9]+)(?:塊錢|元|塊)?"
+        let pattern = "(?:總共花了|一共花了|共花了|花了|總共|一共|合計|總計|共)(?:是)?([0-9]+)(?:塊錢|元|塊)?"
         guard let match = RegexHelper.firstMatch(pattern, in: text),
               let total = match.group(1).flatMap({ Int($0) }) else {
             return TotalResult(total: nil, coversAll: true, rest: text)
@@ -108,6 +108,9 @@ enum ItemExtractor {
 
     static func extractItems(from text: String, total initialTotal: Int?, totalCoversAll: Bool = true) -> Extraction {
         var state = Accumulator(total: initialTotal, coversAll: totalCoversAll)
+        // 「跟同事吃拉麵」是同行者不是品項；先移除，否則「跟」會被當連接詞拆成兩項
+        let companion = "跟(?:同事|朋友|家人|男友|女友|男朋友|女朋友|老婆|老公|爸媽|爸爸|媽媽|同學|客戶|小孩)們?(?:一起)?(?:去)?(?:吃了|喝了|吃|喝)?"
+        let text = RegexHelper.replacing(companion, in: text) { _ in "" }
         let clauses = text.split { BuiltinVocabulary.separators.contains($0) }.map(String.init)
         for rawClause in clauses {
             let clause = stripFillers(rawClause)
@@ -274,7 +277,9 @@ enum ItemExtractor {
         var changed = true
         while changed {
             changed = false
-            for filler in BuiltinVocabulary.leadingFillers where result.hasPrefix(filler) && result.count > filler.count {
+            if BuiltinVocabulary.fillerExceptions.contains(where: { result.hasPrefix($0) }) { break }
+            for filler in BuiltinVocabulary.leadingFillers where result.hasPrefix(filler) && result.count > filler.count
+                && !BuiltinVocabulary.fillerExceptions.contains(where: { result.hasPrefix($0) }) {
                 result.removeFirst(filler.count)
                 changed = true
             }
@@ -313,7 +318,9 @@ enum ItemExtractor {
         let quantified = extractQuantity(raw)
         var name = stripFillers(quantified.name)
         for meal in BuiltinVocabulary.mealPrefixes where name.hasPrefix(meal) && name.count - meal.count >= 2 {
-            name.removeFirst(meal.count)
+            // 「下午茶在路易莎買了蛋糕」去掉餐別後剩「在買了蛋糕」，要再剝一次贅字
+            let stripped = stripFillers(String(name.dropFirst(meal.count)))
+            if !stripped.isEmpty { name = stripped }
             break
         }
         name = RegexHelper.replacing("^(?:發|領|收到|拿到)(?=薪|獎|年終|紅包|利息|股利)", in: name) { _ in "" }
