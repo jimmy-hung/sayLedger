@@ -42,7 +42,8 @@ final class GoogleAdNetwork: NSObject, AdNetwork {
         #endif
 
         // 3. 初始化 SDK
-        MobileAds.shared.start(completionHandler: nil)
+        // 等初始化（含中介轉接器）完成再回傳，之後的預載才不會搶在 SDK 準備好之前
+        _ = await MobileAds.shared.start()
         started = true
         return true
     }
@@ -144,7 +145,7 @@ final class GoogleAdNetwork: NSObject, AdNetwork {
     }
 }
 
-extension GoogleAdNetwork: @preconcurrency FullScreenContentDelegate {
+extension GoogleAdNetwork: FullScreenContentDelegate {
     func adDidDismissFullScreenContent(_ ad: any FullScreenPresentingAd) {
         finishPresentation()
     }
