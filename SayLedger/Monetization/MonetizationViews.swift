@@ -230,6 +230,7 @@ struct AdFreeSettingsSection: View {
                     LabeledContent("目前狀態", value: statusText)
                 }
                 Button {
+                    Telemetry.tap("watch_reward_ad", screen: "settings")
                     Task { await watch() }
                 } label: {
                     HStack {
@@ -238,29 +239,28 @@ struct AdFreeSettingsSection: View {
                         if isWatching { ProgressView() }
                     }
                 }
-                .trackTap("watch_reward_ad", screen: "settings")
                 .disabled(isWatching || !ads.policy.canEarnMoreAdFree)
 
                 Button {
+                    Telemetry.tap("remove_ads", screen: "settings")
                     showsPaywall = true
                 } label: {
                     Label(removeAdsTitle, systemImage: "nosign")
                 }
-                .trackTap("remove_ads", screen: "settings")
                 Button {
+                    Telemetry.tap("restore_purchase", screen: "settings")
                     Task { await entitlements.restore() }
                 } label: {
                     Label("恢復購買", systemImage: "arrow.clockwise")
                 }
-                .trackTap("restore_purchase", screen: "settings")
             }
             if ads.privacyOptionsRequired {
                 Button {
+                    Telemetry.tap("ad_privacy_options", screen: "settings")
                     Task { await ads.presentPrivacyOptions() }
                 } label: {
                     Label("廣告隱私設定", systemImage: "hand.raised")
                 }
-                .trackTap("ad_privacy_options", screen: "settings")
             }
         } header: {
             Text("免廣告")

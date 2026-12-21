@@ -32,17 +32,17 @@ struct RecordsView: View {
                         } label: {
                             Label(filter.period.displayName, systemImage: "calendar")
                         }
-                        .trackTap("period_menu", screen: "records")
+                        .onChange(of: filter.period) { Telemetry.tap("period_menu", screen: "records") }
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
+                            Telemetry.tap("filter", screen: "records")
                             showsFilter = true
                         } label: {
                             Image(systemName: filter.activeConditionCount > 0
                                   ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                         }
                         .accessibilityLabel("篩選")
-                        .trackTap("filter", screen: "records")
                     }
                 }
                 .sheet(isPresented: $showsFilter) {
@@ -146,12 +146,12 @@ private struct RecordsList: View {
 
     private func row(for transaction: LedgerTransaction) -> some View {
         Button {
+            Telemetry.tap("record_row", screen: "records")
             editing = transaction
         } label: {
             TransactionRow(transaction: transaction, showsDate: false)
         }
         .buttonStyle(.plain)
-        .trackTap("record_row", screen: "records")
         .swipeActions(edge: .trailing) {
             Button("刪除", systemImage: "trash", role: .destructive) {
                 Telemetry.tap("swipe_delete", screen: "records")

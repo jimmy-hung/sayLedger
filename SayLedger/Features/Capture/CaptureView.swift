@@ -145,6 +145,7 @@ struct CaptureView: View {
 
             HStack(spacing: 16) {
                 Button {
+                    Telemetry.tap("switch_to_typing", screen: "capture_listening")
                     model.switchToTyping()
                     isTextFocused = true
                 } label: {
@@ -152,16 +153,15 @@ struct CaptureView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
-                .trackTap("switch_to_typing", screen: "capture_listening")
 
                 Button {
+                    Telemetry.tap("stop_listening", screen: "capture_listening")
                     model.stopListening()
                 } label: {
                     Label("說完了", systemImage: "stop.fill")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
-                .trackTap("stop_listening", screen: "capture_listening")
             }
             .padding()
         }
@@ -188,28 +188,28 @@ struct CaptureView: View {
             }
             Section {
                 Button {
+                    Telemetry.tap("submit_text", screen: "capture_input")
                     model.submitTyped()
                 } label: {
                     Label("整理成確認卡", systemImage: "text.badge.checkmark")
                 }
-                .trackTap("submit_text", screen: "capture_input")
                 .disabled(model.typedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 Button {
+                    Telemetry.tap("voice_retry", screen: "capture_input")
                     isTextFocused = false
                     model.startListening(silenceSeconds: silenceSeconds)
                 } label: {
                     Label("用語音說", systemImage: "mic")
                 }
-                .trackTap("voice_retry", screen: "capture_input")
 
                 Button {
+                    Telemetry.tap("manual_form", screen: "capture_input")
                     model.switchToManualForm()
                     showManualForm = true
                 } label: {
                     Label("手動填表單", systemImage: "square.and.pencil")
                 }
-                .trackTap("manual_form", screen: "capture_input")
             }
         }
     }

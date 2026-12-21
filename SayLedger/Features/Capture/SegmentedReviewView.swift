@@ -101,8 +101,10 @@ struct SegmentedReviewView: View {
             }
 
             Section {
-                Button("回去修改原句", systemImage: "arrow.uturn.backward") { model.backToInput() }
-                    .trackTap("back_to_input", screen: "capture_review_segmented")
+                Button("回去修改原句", systemImage: "arrow.uturn.backward") {
+                    Telemetry.tap("back_to_input", screen: "capture_review_segmented")
+                    model.backToInput()
+                }
             }
         }
     }
@@ -125,11 +127,15 @@ private struct SegmentSection: View {
                 DraftItemRow(item: $item, categories: categories, showsCategory: true)
             }
             .onDelete { draft.items.remove(atOffsets: $0) }
-            Button("新增品項", systemImage: "plus") { model.addEmptyItem(to: draft) }
-                .trackTap("add_item", screen: "capture_review_segmented")
+            Button("新增品項", systemImage: "plus") {
+                Telemetry.tap("add_item", screen: "capture_review_segmented")
+                model.addEmptyItem(to: draft)
+            }
             if draft.offersCombo {
-                Button("重新選擇組合", systemImage: "square.stack.3d.up") { model.editCombo(draft) }
-                    .trackTap("edit_combo", screen: "capture_review_segmented")
+                Button("重新選擇組合", systemImage: "square.stack.3d.up") {
+                    Telemetry.tap("edit_combo", screen: "capture_review_segmented")
+                    model.editCombo(draft)
+                }
             }
             TextField("備註（選填）", text: $draft.memo, axis: .vertical)
         } header: {

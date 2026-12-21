@@ -29,21 +29,39 @@ struct SettingsView: View {
                 }
 
                 Section("帳本") {
-                    NavigationLink { AccountsView() } label: { Label("帳戶／付款方式", systemImage: "creditcard") }
-                        .trackTap("accounts", screen: "settings")
-                    NavigationLink { CategoriesView() } label: { Label("分類", systemImage: "square.grid.2x2") }
-                        .trackTap("categories", screen: "settings")
-                    NavigationLink { TagsView() } label: { Label("標籤", systemImage: "number") }
-                        .trackTap("tags", screen: "settings")
-                    NavigationLink { BudgetView() } label: { Label("預算", systemImage: "target") }
-                        .trackTap("budget", screen: "settings")
+                    NavigationLink {
+                        AccountsView().onAppear { Telemetry.tap("accounts", screen: "settings") }
+                    } label: {
+                        Label("帳戶／付款方式", systemImage: "creditcard")
+                    }
+                    NavigationLink {
+                        CategoriesView().onAppear { Telemetry.tap("categories", screen: "settings") }
+                    } label: {
+                        Label("分類", systemImage: "square.grid.2x2")
+                    }
+                    NavigationLink {
+                        TagsView().onAppear { Telemetry.tap("tags", screen: "settings") }
+                    } label: {
+                        Label("標籤", systemImage: "number")
+                    }
+                    NavigationLink {
+                        BudgetView().onAppear { Telemetry.tap("budget", screen: "settings") }
+                    } label: {
+                        Label("預算", systemImage: "target")
+                    }
                 }
 
                 Section("資料") {
-                    NavigationLink { DataManagementView() } label: { Label("匯出／備份／還原", systemImage: "externaldrive") }
-                        .trackTap("data_management", screen: "settings")
-                    NavigationLink { TrashView() } label: { Label("回收桶", systemImage: "trash") }
-                        .trackTap("trash", screen: "settings")
+                    NavigationLink {
+                        DataManagementView().onAppear { Telemetry.tap("data_management", screen: "settings") }
+                    } label: {
+                        Label("匯出／備份／還原", systemImage: "externaldrive")
+                    }
+                    NavigationLink {
+                        TrashView().onAppear { Telemetry.tap("trash", screen: "settings") }
+                    } label: {
+                        Label("回收桶", systemImage: "trash")
+                    }
                 }
 
                 AdFreeSettingsSection()
@@ -51,6 +69,7 @@ struct SettingsView: View {
                 Section("外觀與角色") {
                     NavigationLink {
                         AppearanceSettingsView()
+                            .onAppear { Telemetry.tap("appearance_theme", screen: "settings") }
                     } label: {
                         HStack(spacing: 12) {
                             MascotView(mood: .idle, size: 40)
@@ -62,12 +81,12 @@ struct SettingsView: View {
                             }
                         }
                     }
-                    .trackTap("appearance_theme", screen: "settings")
                 }
 
                 Section {
                     NavigationLink {
                         AnnouncementsView()
+                            .onAppear { Telemetry.tap("announcements", screen: "settings") }
                     } label: {
                         HStack {
                             Label("公告", systemImage: "megaphone")
@@ -79,7 +98,6 @@ struct SettingsView: View {
                             }
                         }
                     }
-                    .trackTap("announcements", screen: "settings")
                 }
 
                 Section {
