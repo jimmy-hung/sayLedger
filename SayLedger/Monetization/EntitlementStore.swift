@@ -45,6 +45,7 @@ final class EntitlementStore {
         do {
             removeAdsProduct = try await Product.products(for: [MonetizationConfig.removeAdsProductID]).first
         } catch {
+            Telemetry.record(error, context: "load_products")
             message = "暫時無法取得商品資訊，請稍後再試。"
         }
     }
@@ -55,15 +56,19 @@ final class EntitlementStore {
         case .success(let verification):
             switch verification {
             case .verified(let transaction):
+                Telemetry.logPurchase(transaction)
+                Telemetry.log(.purchaseResult(result: "success"))
                 await transaction.finish()
                 await refresh()
             case .unverified:
+                Telemetry.log(.purchaseResult(result: "unverified"))
                 message = "無法驗證這筆購買，請稍後用「恢復購買」再試一次。"
             }
         case .pending:
+            Telemetry.log(.purchaseResult(result: "pending"))
             message = "購買等待確認中（例如家長同意），完成後會自動解鎖。"
         case .userCancelled:
-            break
+            Telemetry.log(.purchaseResult(result: "cancelled"))
         @unknown default:
             break
         }
@@ -74,8 +79,11 @@ final class EntitlementStore {
         do {
             try await AppStore.sync()
             await refresh()
+            Telemetry.log(.restorePurchase(result: hasRemovedAds ? "restored" : "nothing"))
             message = hasRemovedAds ? "已恢復「移除廣告」。" : "這個 Apple 帳號沒有可恢復的購買。"
         } catch {
+            Telemetry.log(.restorePurchase(result: "failed"))
+            Telemetry.record(error, context: "restore_purchase")
             message = "恢復購買失敗：\(error.localizedDescription)"
         }
     }

@@ -43,3 +43,4 @@ LedgerStore ──onTransactionsCreated──► AdsCoordinator ◄── Entitl
 - [ ] App Store Connect：簽「付費 App 協議」（稅務、銀行），建立非消耗型 IAP `tw.sayledger.app.removeads`（價格 NT$30）並送審
 - [ ] App 隱私標籤：加上「識別碼（裝置 ID）」「使用資料（廣告資料）」「購買項目」，並勾選用於第三方廣告
 - [ ] app-ads.txt：放在 App Store 上填的開發者網站根目錄
+- [ ] 上架後：AdMob App 連結 App Store 上架頁，再到 AdMob › 已連結的服務 把「隨口記」連到 Firebase 專案 sayLedger 的既有 iOS App（未上架前只能選建立新的 App，不要選）

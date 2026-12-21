@@ -51,6 +51,7 @@ struct RewardInviteSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
+                Telemetry.log(.rewardInviteResponse(action: "watch"))
                 Task { await watch() }
             } label: {
                 Group {
@@ -63,16 +64,22 @@ struct RewardInviteSheet: View {
             .disabled(isWorking)
 
             HStack {
-                Button("下次再說") { dismiss() }
+                Button("下次再說") {
+                    Telemetry.log(.rewardInviteResponse(action: "later"))
+                    dismiss()
+                }
                 Spacer()
-                Button("付費永久移除廣告") { showsPaywall = true }
+                Button("付費永久移除廣告") {
+                    Telemetry.log(.rewardInviteResponse(action: "paywall"))
+                    showsPaywall = true
+                }
             }
             .font(.subheadline)
         }
         .padding(24)
         .presentationDetents([.height(400)])
         .presentationDragIndicator(.visible)
-        .sheet(isPresented: $showsPaywall) { RemoveAdsView() }
+        .sheet(isPresented: $showsPaywall) { RemoveAdsView(source: "reward_invite") }
     }
 
     private func watch() async {
@@ -80,7 +87,7 @@ struct RewardInviteSheet: View {
         // 先收起面板，廣告才不會疊在 sheet 上
         dismiss()
         try? await Task.sleep(for: .milliseconds(400))
-        let earned = await ads.watchRewardedAd()
+        let earned = await ads.watchRewardedAd(source: "reward_invite")
         isWorking = false
         if earned {
             toast.show("已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", mood: .happy)
@@ -93,6 +100,8 @@ struct RewardInviteSheet: View {
 // MARK: - 移除廣告（內購）
 
 struct RemoveAdsView: View {
+    /// 從哪裡打開（`reward_invite`、`settings`），分析用。
+    let source: String
     @Environment(EntitlementStore.self) var entitlements
     @Environment(\.purchase) var purchase
     @Environment(\.dismiss) var dismiss
@@ -140,7 +149,10 @@ struct RemoveAdsView: View {
                     Button("關閉", systemImage: "xmark") { dismiss() }
                 }
             }
-            .task { await entitlements.loadProducts() }
+            .task {
+                Telemetry.log(.removeAdsViewed(source: source))
+                await entitlements.loadProducts()
+            }
             .alert("移除廣告", isPresented: Binding(
                 get: { entitlements.message != nil },
                 set: { if !$0 { entitlements.message = nil } }
@@ -163,6 +175,8 @@ struct RemoveAdsView: View {
                         let result = try await purchase(product)
                         await entitlements.handle(result)
                     } catch {
+                        Telemetry.log(.purchaseResult(result: "failed"))
+                        Telemetry.record(error, context: "purchase")
                         entitlements.message = "購買失敗：\(error.localizedDescription)"
                     }
                 }
@@ -222,6 +236,7 @@ struct AdFreeSettingsSection: View {
                         if isWatching { ProgressView() }
                     }
                 }
+                .trackTap("watch_reward_ad", screen: "settings")
                 .disabled(isWatching || !ads.policy.canEarnMoreAdFree)
 
                 Button {
@@ -229,11 +244,13 @@ struct AdFreeSettingsSection: View {
                 } label: {
                     Label(removeAdsTitle, systemImage: "nosign")
                 }
+                .trackTap("remove_ads", screen: "settings")
                 Button {
                     Task { await entitlements.restore() }
                 } label: {
                     Label("恢復購買", systemImage: "arrow.clockwise")
                 }
+                .trackTap("restore_purchase", screen: "settings")
             }
             if ads.privacyOptionsRequired {
                 Button {
@@ -241,6 +258,7 @@ struct AdFreeSettingsSection: View {
                 } label: {
                     Label("廣告隱私設定", systemImage: "hand.raised")
                 }
+                .trackTap("ad_privacy_options", screen: "settings")
             }
         } header: {
             Text("免廣告")
@@ -249,7 +267,7 @@ struct AdFreeSettingsSection: View {
                 Text(footerText)
             }
         }
-        .sheet(isPresented: $showsPaywall) { RemoveAdsView() }
+        .sheet(isPresented: $showsPaywall) { RemoveAdsView(source: "settings") }
         .task { await entitlements.loadProducts() }
         .alert("移除廣告", isPresented: Binding(
             get: { entitlements.message != nil && !showsPaywall },
@@ -284,7 +302,7 @@ struct AdFreeSettingsSection: View {
 
     private func watch() async {
         isWatching = true
-        let earned = await ads.watchRewardedAd()
+        let earned = await ads.watchRewardedAd(source: "settings")
         isWatching = false
         if earned {
             toast.show("已免廣告 \(MonetizationConfig.rewardAdFreeDays) 天，謝謝支持！", mood: .happy)

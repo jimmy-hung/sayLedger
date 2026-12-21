@@ -150,6 +150,7 @@ struct CaptureView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.bordered)
+                .trackTap("switch_to_typing", screen: "capture_listening")
 
                 Button {
                     model.stopListening()
@@ -158,6 +159,7 @@ struct CaptureView: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
+                .trackTap("stop_listening", screen: "capture_listening")
             }
             .padding()
         }
@@ -188,6 +190,7 @@ struct CaptureView: View {
                 } label: {
                     Label("整理成確認卡", systemImage: "text.badge.checkmark")
                 }
+                .trackTap("submit_text", screen: "capture_input")
                 .disabled(model.typedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 Button {
@@ -196,13 +199,15 @@ struct CaptureView: View {
                 } label: {
                     Label("用語音說", systemImage: "mic")
                 }
+                .trackTap("voice_retry", screen: "capture_input")
 
                 Button {
-                    model.cancel()
+                    model.switchToManualForm()
                     showManualForm = true
                 } label: {
                     Label("手動填表單", systemImage: "square.and.pencil")
                 }
+                .trackTap("manual_form", screen: "capture_input")
             }
         }
     }

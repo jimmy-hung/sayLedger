@@ -212,6 +212,7 @@ struct DataManagementView: View {
                 do {
                     pendingRestore = try Data(contentsOf: url)
                 } catch {
+                    Telemetry.record(error, context: "read_backup_file")
                     errorMessage = "讀取檔案失敗：\(error.localizedDescription)"
                 }
             case .failure(let error):
@@ -229,13 +230,13 @@ struct DataManagementView: View {
 
     private func export(csv: Bool) {
         do {
-            if csv {
-                exportedURL = try BackupService.exportCSV(store.context)
-            } else {
-                exportedURL = try BackupService.exportJSON(store.context)
+            exportedURL = try Telemetry.measure(csv ? "export_csv" : "export_json") { _ in
+                csv ? try BackupService.exportCSV(store.context) : try BackupService.exportJSON(store.context)
             }
+            Telemetry.log(.exportData(format: csv ? "csv" : "json"))
             errorMessage = nil
         } catch {
+            Telemetry.record(error, context: csv ? "export_csv" : "export_json")
             errorMessage = "匯出失敗：\(error.localizedDescription)"
         }
     }
@@ -244,10 +245,17 @@ struct DataManagementView: View {
         guard let data = pendingRestore else { return }
         pendingRestore = nil
         do {
-            let count = try BackupService.restore(from: data, into: store.context)
+            let count = try Telemetry.measure("restore_backup") { trace in
+                let count = try BackupService.restore(from: data, into: store.context)
+                trace.set("records", count)
+                return count
+            }
+            Telemetry.log(.restoreBackup(success: true, count: count))
             toast.show("已還原 \(count) 筆紀錄")
             errorMessage = nil
         } catch {
+            Telemetry.log(.restoreBackup(success: false, count: 0))
+            Telemetry.record(error, context: "restore_backup")
             errorMessage = "還原失敗：\(error.localizedDescription)"
         }
     }

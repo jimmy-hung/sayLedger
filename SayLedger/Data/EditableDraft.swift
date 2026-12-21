@@ -46,6 +46,14 @@ final class EditableDraft {
     var originalItems: [EditableItem] = []
     /// 句子沒提到付款方式、由 App 帶入的預設值（現金）。使用者改掉後提示就消失。
     var defaultedPayment: PaymentChoice?
+    /// 進確認卡時的商家與付款方式，用來統計使用者是否手動修正（分析解析準確度）。
+    var initialMerchant = ""
+    var initialPayment: PaymentChoice = .none
+
+    /// 使用者在確認卡改了幾個品項的分類。
+    var categoryChanges: Int { includedItems.filter { $0.categoryID != $0.suggestedCategoryID }.count }
+    var paymentChanged: Bool { payment != initialPayment }
+    var merchantChanged: Bool { merchant.trimmingCharacters(in: .whitespaces) != initialMerchant }
 
     init(
         kind: TransactionKind,

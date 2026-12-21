@@ -123,6 +123,8 @@ final class LedgerStore {
             draft.payment = .existing(cash.id)
             draft.defaultedPayment = draft.payment
         }
+        draft.initialMerchant = draft.merchant
+        draft.initialPayment = draft.payment
         return draft
     }
 
@@ -334,6 +336,7 @@ final class LedgerStore {
         do {
             try context.save()
         } catch {
+            Telemetry.record(error, context: "persist")
             assertionFailure("儲存失敗：\(error)")
         }
     }

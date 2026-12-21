@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.privacyMode) var privacyMode = false
     @AppStorage(SettingsKey.autoListen) var autoListen = true
     @AppStorage(SettingsKey.silenceSeconds) var silenceSeconds = 2.0
+    @AppStorage(SettingsKey.analyticsEnabled) var analyticsEnabled = true
 
     private var netAssets: Int {
         accounts.filter { $0.includeInTotal && !$0.archived }.map(\.balance).reduce(0, +)
@@ -26,14 +27,20 @@ struct SettingsView: View {
 
                 Section("帳本") {
                     NavigationLink { AccountsView() } label: { Label("帳戶／付款方式", systemImage: "creditcard") }
+                        .trackTap("accounts", screen: "settings")
                     NavigationLink { CategoriesView() } label: { Label("分類", systemImage: "square.grid.2x2") }
+                        .trackTap("categories", screen: "settings")
                     NavigationLink { TagsView() } label: { Label("標籤", systemImage: "number") }
+                        .trackTap("tags", screen: "settings")
                     NavigationLink { BudgetView() } label: { Label("預算", systemImage: "target") }
+                        .trackTap("budget", screen: "settings")
                 }
 
                 Section("資料") {
                     NavigationLink { DataManagementView() } label: { Label("匯出／備份／還原", systemImage: "externaldrive") }
+                        .trackTap("data_management", screen: "settings")
                     NavigationLink { TrashView() } label: { Label("回收桶", systemImage: "trash") }
+                        .trackTap("trash", screen: "settings")
                 }
 
                 AdFreeSettingsSection()
@@ -52,6 +59,7 @@ struct SettingsView: View {
                             }
                         }
                     }
+                    .trackTap("appearance_theme", screen: "settings")
                 }
 
                 Section {
@@ -75,6 +83,15 @@ struct SettingsView: View {
                     Text("語音")
                 } footer: {
                     Text("語音辨識優先在裝置上進行，不會上傳錄音。")
+                }
+
+                Section {
+                    Toggle("分析與錯誤回報", isOn: $analyticsEnabled)
+                        .onChange(of: analyticsEnabled) { Telemetry.applyCollectionPreference() }
+                } header: {
+                    Text("隱私")
+                } footer: {
+                    Text("匿名回報功能使用情況與當機紀錄，幫助改善 App。不會上傳你說的原句。")
                 }
 
                 Section("關於") {

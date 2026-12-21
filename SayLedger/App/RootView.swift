@@ -40,7 +40,11 @@ struct RootView: View {
         }
         // 「記一筆」不是真的分頁：點了就打開記帳面板，並留在原本的分頁
         .onChange(of: selection) { oldValue, newValue in
-            guard newValue == .capture else { return }
+            Telemetry.tap("tab_\(newValue)", screen: "tab_bar")
+            guard newValue == .capture else {
+                Telemetry.screen("\(newValue)")
+                return
+            }
             selection = oldValue
             router.isCapturing = true
         }
@@ -55,6 +59,7 @@ struct RootView: View {
             RewardInviteSheet()
         }
         .task {
+            Telemetry.screen("\(selection)")
             // 先確認是否已購買「移除廣告」，再決定要不要初始化廣告 SDK
             await entitlements.refresh()
             await ads.start()

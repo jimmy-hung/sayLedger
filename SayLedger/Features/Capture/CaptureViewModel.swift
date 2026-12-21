@@ -48,6 +48,9 @@ final class CaptureViewModel {
     private var listenTask: Task<Void, Never>?
     private var watchdogTask: Task<Void, Never>?
     private var lastHeardAt = Date.now
+    private var didSave = false
+    /// 語音聆聽從開始到結束的時間（Performance）。
+    private var voiceTrace: PerfTrace?
 
     init(store: LedgerStore) {
         self.store = store
@@ -62,6 +65,9 @@ final class CaptureViewModel {
         listeningSeconds = 0
         lastHeardAt = .now
         phase = .listening
+        Telemetry.log(.captureStarted(source: "voice"))
+        voiceTrace?.stop()
+        voiceTrace = Telemetry.startTrace("voice_session")
         listenTask = Task { await runListening() }
         watchdogTask = Task { await runWatchdog(silenceSeconds: silenceSeconds) }
     }
@@ -79,7 +85,7 @@ final class CaptureViewModel {
 
     private func runListening() async {
         guard await VoiceInputService.requestPermissions() else {
-            fallBackToTyping("沒有麥克風或語音辨識權限。可以到「設定」開啟，或用鍵盤上的 🎙 聽寫。")
+            fallBackToTyping("沒有麥克風或語音辨識權限。可以到「設定」開啟，或用鍵盤上的 🎙 聽寫。", reason: "no_permission")
             return
         }
         guard phase == .listening else { return }
@@ -98,8 +104,9 @@ final class CaptureViewModel {
         } catch is CancellationError {
             return
         } catch {
+            Telemetry.record(error, context: "voice_recognition")
             if transcript.isEmpty {
-                fallBackToTyping("沒聽到聲音，可以改用打字或鍵盤上的 🎙 聽寫。")
+                fallBackToTyping("沒聽到聲音，可以改用打字或鍵盤上的 🎙 聽寫。", reason: "recognition_error")
             } else {
                 finishListening()
             }
@@ -128,13 +135,18 @@ final class CaptureViewModel {
         guard phase == .listening else { return }
         let text = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else {
-            fallBackToTyping("沒聽到內容，可以改用打字。")
+            fallBackToTyping("沒聽到內容，可以改用打字。", reason: "empty_transcript")
             return
         }
+        voiceTrace?.set("result", "transcribed")
+        voiceTrace?.stop()
         parse(text, source: .voice)
     }
 
-    private func fallBackToTyping(_ message: String) {
+    private func fallBackToTyping(_ message: String, reason: String) {
+        Telemetry.log(.voiceFallback(reason: reason))
+        voiceTrace?.set("result", reason)
+        voiceTrace?.stop()
         stopTasks()
         voice.cancel()
         notice = message
@@ -146,6 +158,7 @@ final class CaptureViewModel {
     func submitTyped() {
         let text = typedText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
+        Telemetry.log(.captureStarted(source: "text"))
         parse(text, source: .text)
     }
 
@@ -164,15 +177,30 @@ final class CaptureViewModel {
     /// 使用者回覆錯字詢問。
     func resolveTypos(_ suspects: [TypoSuspect], text: String, source: TransactionSource, accept: Bool) {
         confirmation = nil
+        Telemetry.log(.typoPrompt(accepted: accept))
         let finalText = accept ? TypoDetector.apply(suspects, to: text) : text
         typedText = finalText
         runParser(finalText, source: source)
     }
 
     private func runParser(_ text: String, source: TransactionSource) {
-        let segments = RuleParser.parseSegments(text, context: store.parseContext())
-        drafts = segments.map { store.makeDraft(from: $0, source: source) }
+        // 解析＋建立確認卡的耗時：規則引擎應該是毫秒級，變慢代表詞彙或帳本資料量出問題
+        let segments = Telemetry.measure("capture_parse") { trace in
+            let segments = RuleParser.parseSegments(text, context: store.parseContext())
+            drafts = segments.map { store.makeDraft(from: $0, source: source) }
+            trace.set("segments", segments.count)
+            trace.set("items", segments.map(\.items.count).reduce(0, +))
+            trace.set("source", source.rawValue)
+            return segments
+        }
         let warnings = segments.flatMap(\.warnings)
+        Telemetry.log(.captureParsed(
+            segments: segments.count,
+            items: segments.map(\.items.count).reduce(0, +),
+            hasPayment: segments.contains { $0.paymentName != nil },
+            hasSharedTotal: segments.contains { $0.sharedTotal != nil },
+            warnings: warnings.map(Self.warningCode)
+        ))
         if warnings.contains(.truncatedText) {
             notice = "超過 \(RuleParser.maxLength) 字，後面的內容沒有解析。"
         } else if warnings.contains(.tooManyItems) {
@@ -199,17 +227,20 @@ final class CaptureViewModel {
         guard !drafts.isEmpty else { return }
         comboQueue = drafts.filter(\.offersCombo)
         phase = comboQueue.isEmpty ? .review : .combo
+        if phase == .combo { Telemetry.log(.comboShown) }
     }
 
     // MARK: - 組合
 
     func applyCombo(selected: Set<UUID>, amount: Int) {
         comboDraft?.applyCombo(selected: selected, amount: amount)
+        Telemetry.log(.comboApplied(pickedItems: selected.count))
         advanceCombo()
     }
 
     func skipCombo() {
         comboDraft?.resetItems()
+        Telemetry.log(.comboSkipped)
         advanceCombo()
     }
 
@@ -217,11 +248,13 @@ final class CaptureViewModel {
         guard draft.offersCombo else { return }
         comboQueue = [draft]
         phase = .combo
+        Telemetry.log(.comboShown)
     }
 
     private func advanceCombo() {
         if !comboQueue.isEmpty { comboQueue.removeFirst() }
         phase = comboQueue.isEmpty ? .review : .combo
+        if phase == .combo { Telemetry.log(.comboShown) }
     }
 
     func backToInput() {
@@ -248,10 +281,69 @@ final class CaptureViewModel {
     /// 存入，回傳建立的交易（給 Toast 的「復原」用）。每個地點各自一組（不同 groupID）。
     func save() -> [LedgerTransaction] {
         guard canSaveAll else { return [] }
-        return drafts.flatMap { store.save($0) }
+        var created: [LedgerTransaction] = []
+        Telemetry.measure("capture_save") { trace in
+            for draft in drafts {
+                let saved = store.save(draft)
+                created += saved
+                logSaved(draft, transactions: saved)
+            }
+            trace.set("items", created.count)
+        }
+        if !created.isEmpty {
+            didSave = true
+            Telemetry.log(.captureSaved(
+                segments: drafts.count,
+                items: created.count,
+                totalAmount: created.map(\.amount).reduce(0, +),
+                source: drafts.first?.source.rawValue ?? ""
+            ))
+        }
+        return created
     }
 
+    /// 每個地點一筆 `transaction_saved`；使用者有手動修正時另記 `draft_corrected`。
+    private func logSaved(_ draft: EditableDraft, transactions: [LedgerTransaction]) {
+        guard let first = transactions.first else { return }
+        Telemetry.log(.transactionSaved(
+            kind: draft.kind.rawValue,
+            merchant: draft.merchant.trimmingCharacters(in: .whitespaces),
+            amount: transactions.map(\.amount).reduce(0, +),
+            items: transactions.count,
+            payment: first.account?.name ?? "",
+            category: first.category?.name ?? "",
+            usedDefaultPayment: draft.isUsingDefaultPayment,
+            source: draft.source.rawValue
+        ))
+        if draft.categoryChanges > 0 || draft.paymentChanged || draft.merchantChanged {
+            Telemetry.log(.draftCorrected(
+                categoryChanges: draft.categoryChanges,
+                paymentChanged: draft.paymentChanged,
+                merchantChanged: draft.merchantChanged
+            ))
+        }
+    }
+
+    private static func warningCode(_ warning: ParseWarning) -> String {
+        switch warning {
+        case .truncatedText: "truncated"
+        case .tooManyItems: "too_many_items"
+        case .nothingFound: "nothing_found"
+        case .totalTooSmall: "total_too_small"
+        }
+    }
+
+    /// 改用手動表單：停止聆聽，之後關閉面板不算「取消」（表單有自己的存檔流程）。
+    func switchToManualForm() {
+        didSave = true
+        stopTasks()
+        voice.cancel()
+    }
+
+    /// 面板關閉時呼叫（存入後也會呼叫）。沒存就關掉才記錄「取消」，並記下停在哪個階段。
     func cancel() {
+        if !didSave { Telemetry.log(.captureCancelled(phase: "\(phase)")) }
+        voiceTrace?.stop()
         stopTasks()
         voice.cancel()
     }

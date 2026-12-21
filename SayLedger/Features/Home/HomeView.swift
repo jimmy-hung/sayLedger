@@ -29,6 +29,7 @@ struct HomeView: View {
                         Image(systemName: privacyMode ? "eye.slash" : "eye")
                     }
                     .accessibilityLabel(privacyMode ? "顯示金額" : "隱藏金額")
+                    .trackTap("privacy_toggle", screen: "home")
                 }
             }
         }
@@ -268,6 +269,7 @@ private struct HomeContent: View {
                     TransactionRow(transaction: transaction, showsDate: true)
                 }
                 .buttonStyle(.plain)
+                .trackTap("recent_record", screen: "home")
                 if transaction.id != recent.last?.id { Divider() }
             }
         }

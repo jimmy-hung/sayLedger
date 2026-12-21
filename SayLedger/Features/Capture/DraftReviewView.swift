@@ -56,6 +56,7 @@ struct DraftReviewView: View {
                 .onDelete { draft.items.remove(atOffsets: $0) }
                 if draft.kind != .transfer {
                     Button("新增品項", systemImage: "plus") { model.addEmptyItem(to: draft) }
+                .trackTap("add_item", screen: "capture_review")
                 }
             } header: {
                 Text(draft.kind == .transfer ? "金額" : "品項")
@@ -91,8 +92,10 @@ struct DraftReviewView: View {
             Section {
                 if draft.offersCombo {
                     Button("重新選擇組合", systemImage: "square.stack.3d.up") { model.editCombo(draft) }
+                    .trackTap("edit_combo", screen: "capture_review")
                 }
                 Button("回去修改原句", systemImage: "arrow.uturn.backward") { model.backToInput() }
+                    .trackTap("back_to_input", screen: "capture_review")
             }
         }
     }

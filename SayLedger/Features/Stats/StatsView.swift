@@ -19,6 +19,7 @@ struct StatsView: View {
                         Text("收入").tag(TransactionKind.income)
                     }
                     .pickerStyle(.segmented)
+                    .onChange(of: kind) { Telemetry.tap("kind_\(kind.rawValue)", screen: "stats") }
                     StatsContent(month: currentMonth, startDay: monthStartDay, kind: kind)
                 }
                 .padding(.horizontal, 16)
@@ -146,6 +147,7 @@ private struct StatsContent: View {
             ForEach(totals) { item in
                 NavigationLink {
                     CategoryRecordsView(categoryID: item.categoryID, title: item.name, range: range)
+                        .onAppear { Telemetry.tap("category_drilldown", screen: "stats") }
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {

@@ -16,6 +16,7 @@ struct RecordsView: View {
                 .navigationTitle("明細")
                 .safeAreaInset(edge: .bottom, spacing: 0) { AdBannerSlot() }
                 .searchable(text: $searchText, prompt: "搜尋品項、分類、標籤、商家、金額")
+                .onSubmit(of: .search) { Telemetry.tap("search_submit", screen: "records") }
                 // debounce：使用者停止輸入 250ms 後才重新篩選；輸入新字時舊的 task 會被自動取消
                 .task(id: searchText) {
                     try? await Task.sleep(for: .milliseconds(250))
@@ -31,6 +32,7 @@ struct RecordsView: View {
                         } label: {
                             Label(filter.period.displayName, systemImage: "calendar")
                         }
+                        .trackTap("period_menu", screen: "records")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
@@ -40,6 +42,7 @@ struct RecordsView: View {
                                   ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                         }
                         .accessibilityLabel("篩選")
+                        .trackTap("filter", screen: "records")
                     }
                 }
                 .sheet(isPresented: $showsFilter) {
@@ -111,7 +114,10 @@ private struct RecordsList: View {
                         case .group(_, let members):
                             GroupRow(members: members) { row(for: $0) }
                                 .swipeActions(edge: .trailing) {
-                                    Button("刪除整組", systemImage: "trash", role: .destructive) { delete(members) }
+                                    Button("刪除整組", systemImage: "trash", role: .destructive) {
+                                        Telemetry.tap("swipe_delete_group", screen: "records")
+                                        delete(members)
+                                    }
                                 }
                         }
                     }
@@ -144,9 +150,16 @@ private struct RecordsList: View {
             TransactionRow(transaction: transaction, showsDate: false)
         }
         .buttonStyle(.plain)
+        .trackTap("record_row", screen: "records")
         .swipeActions(edge: .trailing) {
-            Button("刪除", systemImage: "trash", role: .destructive) { delete([transaction]) }
-            Button("編輯", systemImage: "pencil") { editing = transaction }
+            Button("刪除", systemImage: "trash", role: .destructive) {
+                Telemetry.tap("swipe_delete", screen: "records")
+                delete([transaction])
+            }
+            Button("編輯", systemImage: "pencil") {
+                Telemetry.tap("swipe_edit", screen: "records")
+                editing = transaction
+            }
                 .tint(Theme.primary)
         }
     }

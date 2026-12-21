@@ -63,6 +63,8 @@ enum SettingsKey {
     static let appearance = "appearance"
     static let autoListen = "autoListen"
     static let silenceSeconds = "silenceSeconds"
+    /// 「分析與錯誤回報」開關（預設開啟）。
+    static let analyticsEnabled = "analyticsEnabled"
 }
 
 enum AppearanceMode: String, CaseIterable, Identifiable {

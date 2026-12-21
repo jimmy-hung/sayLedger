@@ -62,6 +62,8 @@ final class GoogleAdNetwork: NSObject, AdNetwork {
             interstitial = ad
         } catch {
             interstitial = nil
+            // 無填充、沒網路很常見，只記錯誤碼到 Analytics，不送 Crashlytics 以免淹沒真正的錯誤
+            Telemetry.log(.adLoadFailed(format: "interstitial", code: (error as NSError).code))
         }
     }
 
@@ -89,6 +91,7 @@ final class GoogleAdNetwork: NSObject, AdNetwork {
             rewarded = ad
         } catch {
             rewarded = nil
+            Telemetry.log(.adLoadFailed(format: "rewarded", code: (error as NSError).code))
         }
     }
 
