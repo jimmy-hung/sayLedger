@@ -3,7 +3,7 @@ import Foundation
 /// 所有分析事件的名稱與參數集中在這裡，方便對照 Firebase 後台。
 ///
 /// 規則：事件名稱 ≤ 40 字元、snake_case；參數值只用字串或數字，字串 ≤ 100 字元。
-/// 不放原句與品名。商家與金額依需求記錄。
+/// 不放記帳內容：原句、品名、商家、金額、帳戶名稱、使用者自訂的分類名稱都不送。
 enum TelemetryEvent {
     // 記帳流程
     case captureStarted(source: String)
@@ -13,9 +13,9 @@ enum TelemetryEvent {
     case comboShown
     case comboApplied(pickedItems: Int)
     case comboSkipped
-    case transactionSaved(kind: String, merchant: String, amount: Int, items: Int, payment: String,
-                          category: String, usedDefaultPayment: Bool, source: String)
-    case captureSaved(segments: Int, items: Int, totalAmount: Int, source: String)
+    /// `category` 只放預設分類的代號，自訂分類一律是 `custom`。
+    case transactionSaved(kind: String, items: Int, category: String, usedDefaultPayment: Bool, source: String)
+    case captureSaved(segments: Int, items: Int, source: String)
     case draftCorrected(categoryChanges: Int, paymentChanged: Bool, merchantChanged: Bool)
     case captureCancelled(phase: String)
 
@@ -78,13 +78,11 @@ enum TelemetryEvent {
             nil
         case .comboApplied(let pickedItems):
             ["picked_items": pickedItems]
-        case .transactionSaved(let kind, let merchant, let amount, let items, let payment, let category, let usedDefault, let source):
-            // value 是 GA4 的保留參數，報表可以直接加總金額
-            ["kind": kind, "merchant": merchant.isEmpty ? "(none)" : merchant.clipped, "value": amount,
-             "amount": amount, "items": items, "payment": payment.clipped, "category": category.clipped,
+        case .transactionSaved(let kind, let items, let category, let usedDefault, let source):
+            ["kind": kind, "items": items, "category": category,
              "default_payment": usedDefault ? 1 : 0, "source": source]
-        case .captureSaved(let segments, let items, let totalAmount, let source):
-            ["segments": segments, "items": items, "total_amount": totalAmount, "source": source]
+        case .captureSaved(let segments, let items, let source):
+            ["segments": segments, "items": items, "source": source]
         case .draftCorrected(let categoryChanges, let paymentChanged, let merchantChanged):
             ["category_changes": categoryChanges, "payment_changed": paymentChanged ? 1 : 0,
              "merchant_changed": merchantChanged ? 1 : 0]

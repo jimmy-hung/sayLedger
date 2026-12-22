@@ -295,7 +295,6 @@ final class CaptureViewModel {
             Telemetry.log(.captureSaved(
                 segments: drafts.count,
                 items: created.count,
-                totalAmount: created.map(\.amount).reduce(0, +),
                 source: drafts.first?.source.rawValue ?? ""
             ))
         }
@@ -307,11 +306,8 @@ final class CaptureViewModel {
         guard let first = transactions.first else { return }
         Telemetry.log(.transactionSaved(
             kind: draft.kind.rawValue,
-            merchant: draft.merchant.trimmingCharacters(in: .whitespaces),
-            amount: transactions.map(\.amount).reduce(0, +),
             items: transactions.count,
-            payment: first.account?.name ?? "",
-            category: first.category?.name ?? "",
+            category: Self.categoryCode(first.category),
             usedDefaultPayment: draft.isUsingDefaultPayment,
             source: draft.source.rawValue
         ))
@@ -322,6 +318,13 @@ final class CaptureViewModel {
                 merchantChanged: draft.merchantChanged
             ))
         }
+    }
+
+    /// 分析用的分類代號：預設分類回傳代號，使用者自訂的名稱不送出。
+    private static func categoryCode(_ category: LedgerCategory?) -> String {
+        guard let category else { return "none" }
+        let defaults = category.type == .income ? DefaultNames.incomeCategories : DefaultNames.expenseCategories
+        return defaults.first { DefaultNames.existing($0, in: [category.name]) != nil } ?? "custom"
     }
 
     private static func warningCode(_ warning: ParseWarning) -> String {

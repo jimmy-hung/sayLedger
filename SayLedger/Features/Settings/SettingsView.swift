@@ -12,6 +12,7 @@ struct SettingsView: View {
     @AppStorage(L10n.storageKey) var languageRaw = ""
     @AppStorage(L10n.parsingStorageKey) var parsingRaw = ""
     @AppStorage(Announcements.lastSeenKey) var lastSeenAnnouncement = ""
+    @State private var showsPrivacyPolicy = false
 
     private var netAssets: Int {
         accounts.filter { $0.includeInTotal && !$0.archived }.map(\.balance).reduce(0, +)
@@ -148,6 +149,17 @@ struct SettingsView: View {
                 }
 
                 Section("關於") {
+                    if let url = URL(string: "https://jimmy-hung.github.io/app-privacy/sayledger/") {
+                        Button {
+                            Telemetry.tap("privacy_policy", screen: "settings")
+                            showsPrivacyPolicy = true
+                        } label: {
+                            Label("隱私權政策", systemImage: "hand.raised")
+                        }
+                        .sheet(isPresented: $showsPrivacyPolicy) {
+                            SafariView(url: url).ignoresSafeArea()
+                        }
+                    }
                     LabeledContent("版本", value: appVersion)
                 }
             }
