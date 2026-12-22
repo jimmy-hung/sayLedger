@@ -18,7 +18,7 @@
 
 | 會送 | 不會送 |
 |---|---|
-| 商家、金額、分類、付款方式、品項數 | 原句（使用者講的整句話）、品名 |
+| 收支類型、預設分類代號（自訂分類送 `custom`）、品項數 | 原句（使用者講的整句話）、品名、商家、金額、帳戶名稱、自訂分類名稱 |
 | 按鈕點擊、畫面、解析與修正統計 | 使用者 ID（維持匿名） |
 
 - Info.plist 設定 `GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS = NO`：分析資料不用於廣告個人化。
@@ -67,8 +67,8 @@ Target 的 Build Phases 最後一步「Upload dSYM to Crashlytics」。只在 Re
 | `capture_parsed` | `segments`、`items`、`has_payment`、`has_shared_total`、`warnings` |
 | `typo_prompt` | `accepted` |
 | `combo_shown`／`combo_applied`／`combo_skipped` | `picked_items` |
-| `transaction_saved` | `kind`、`merchant`、`amount`、`value`、`items`、`payment`、`category`、`default_payment`、`source`（每個地點一筆） |
-| `capture_saved` | `segments`、`items`、`total_amount`、`source` |
+| `transaction_saved` | `kind`、`items`、`category`（預設分類代號／custom／none）、`default_payment`、`source`（每個地點一筆） |
+| `capture_saved` | `segments`、`items`、`source` |
 | `draft_corrected` | `category_changes`、`payment_changed`、`merchant_changed` |
 | `capture_cancelled` | `phase`（停在哪一步） |
 | `interstitial_shown`、`reward_invite_shown` | — |
@@ -88,10 +88,8 @@ Target 的 Build Phases 最後一步「Upload dSYM to Crashlytics」。只在 Re
 
 GA4 報表只顯示**已註冊**的自訂參數。到 Firebase Console › Analytics › Custom definitions 新增：
 
-- 事件範圍維度：`button`、`screen`、`merchant`、`payment`、`category`、`kind`、`source`、`reason`、`action`、`result`、`format`、`phase`
-- 自訂指標：`amount`、`items`、`segments`、`total_amount`、`category_changes`
-
-`value` 是 GA4 保留參數，不用註冊即可加總金額。
+- 事件範圍維度：`button`、`screen`、`category`、`kind`、`source`、`reason`、`action`、`result`、`format`、`phase`
+- 自訂指標：`items`、`segments`、`category_changes`
 
 ## 效能（Performance）
 
